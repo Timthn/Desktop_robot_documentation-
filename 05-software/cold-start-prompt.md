@@ -33,6 +33,7 @@ After T5: Phase A = copy donor → `desktop-robot/`, RST **39**, type `desktop-r
 
 - PlatformIO; `USE_EMOTE_MESSAGE_STYLE`; `assets.bin` as the face; edit `bread-compact-wifi-lcd` in place
 - Hardcode Wi-Fi or API keys (Wi-Fi = phone **2.4 GHz hotspot** via `http://192.168.4.1`; keys live on xiaozhi.me)
+- Forget spec **§4.4**: `managed_components/` is gitignored — re-apply `patches/esp-ml307-skip-hostname.patch` after every `78/esp-ml307` fetch, or OTA dies with `-0x2700`
 - Rewrite Application / voice WebSocket / ESP-SR
 - Generate final 21 face PNGs until spec Q1 (LCD invert/SWAP_XY) is locked
 - Battery ADC (hold); motors before A+B2 and capacitor C1
@@ -45,6 +46,6 @@ After T5: Phase A = copy donor → `desktop-robot/`, RST **39**, type `desktop-r
 
 ## Locked (do not reopen)
 
-English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until face art; emotion JSON from cloud drives the face; emotion→motion fallback on, **stop always wins**; two repos as above.
+English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until face art; emotion JSON from cloud drives the face; emotion→motion fallback on, **stop always wins**; two repos as above. Official `api.tenclass.net` TLS hostname skip: spec **§4.4** (re-apply after `managed_components` refresh).
 
 Start by: (1) confirm this folder is a full xiaozhi tree, (2) tell the human what they must do from developer.todo (IDF 6.0.2, donor flash, hotspot, bind), (3) wait for T5 before creating `desktop-robot/`.

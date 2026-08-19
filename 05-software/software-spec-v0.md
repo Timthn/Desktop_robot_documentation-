@@ -265,6 +265,50 @@ Do these after the device shows up, **before** writing motor MCP:
 
 No firmware change is required for the role prompt. Do not put the persona in the repo.
 
+### 4.4 TLS hostname skip (local bring-up — **must re-apply after component sync**)
+
+Locked 2026-08-20. **Not a product/shipping default.** Desk bring-up only, until official `api.tenclass.net` presents a cert whose SAN includes `api.tenclass.net`.
+
+**Symptom (not Vietnam / hotspot / Wi-Fi):** device has an IP on the phone hotspot, [xiaozhi.me](https://xiaozhi.me) in a browser works, serial shows `mbedtls_ssl_handshake returned -0x2700` / `EspSsl: Failed to connect to api.tenclass.net:443, code=0x801a` / on-screen `cloud_off` / “Check for new version failed”. Laptop on the same hotspot fails the same way:
+
+```text
+certificate verify failed: Hostname mismatch, certificate is not valid for 'api.tenclass.net'
+```
+
+**Cause (measured 2026-08-20 from the Vietnam 2.4 GHz hotspot):** `api.tenclass.net` and `mqtt.tenclass.net` both resolve to `47.76.65.170`. TLS to `api.tenclass.net` returns a **ZeroSSL** cert with **CN/SAN = `mqtt.tenclass.net` only** (issued 2026-08-19). `xiaozhi.me` is a different host and is fine — that is why register/bind works while the device OTA/MQTT path fails. This is **not** GFW and **not** a Vietnamese carrier intercept (a carrier cannot mint a publicly trusted ZeroSSL cert for `mqtt.tenclass.net`).
+
+**What we changed** (HTTP/WSS via `EspSsl`, MQTT via `EspMqtt`). CA bundle **stays on**; we only skip hostname / SNI match:
+
+| File (after `idf.py` has fetched components) | Flag |
+|---|---|
+| `managed_components/78__esp-ml307/src/esp/esp_ssl.cc` | `cfg.skip_common_name = true;` plus log `TLS hostname check disabled` |
+| `managed_components/78__esp-ml307/src/esp/esp_mqtt.cc` | `mqtt_config.broker.verification.skip_cert_common_name_check = true;` |
+
+Serial when it works: `Ota: Current is the latest version` → `MQTT: Connected to endpoint` → `Activation done` → `idle`.
+
+**Why this is easy to lose:** `managed_components/` is **gitignored**. `idf.py` / Component Manager refresh of `78/esp-ml307` **wipes** the two flags. They are **not** in `sdkconfig`. Re-apply from the firmware-repo patch (same tree as this spec’s firmware remote):
+
+```text
+patches/esp-ml307-skip-hostname.patch
+```
+
+After every clean checkout or component update:
+
+```sh
+git apply patches/esp-ml307-skip-hostname.patch
+idf.py build
+```
+
+**When official is fixed** (optional check):
+
+```sh
+python -c "import ssl,socket; ssl.create_default_context().wrap_socket(socket.create_connection(('api.tenclass.net',443),timeout=10), server_hostname='api.tenclass.net')"
+```
+
+If that prints nothing / succeeds, **revert** the patch (do not leave skip-CN in a board you would ship). Do not “fix” this by hardcoding Wi-Fi or a private OTA URL.
+
+**Do not:** `CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY` (drops CA checks too); rewrite Application / WebSocket / ESP-SR; assume a new `desktop-robot/` folder inherits this — it does not; the skip lives in `esp-ml307`, not in the board `config.h`.
+
 ---
 
 ## 5. Config cheat-sheet (ours)
@@ -358,6 +402,7 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 - Wake word or boot prompt should be audible.
 - Silence + perfect I2S on a scope → amp `SD` not tied to `Vin`.
 - Too quiet is expected (~0.6–0.8 W at 3.3 V). Enclosure later; v0 only needs “heard across a desk”.
+- **Hold 2026-08-20:** first MAX98357A module had **no IC** (empty/fake board). Replacement not in hand. Do **not** swap to PAM8403 / analog amps (would change firmware). Until a real MAX98357A/B arrives, judge conversation by **LCD chat text + serial** (`>>` / `<<`), not by hearing TTS. T5 cloud path can proceed; T3 stays red until the new amp is wired (`SD`→`Vin`, speaker on `+`/`−` only).
 
 ### T4 — Mic
 
@@ -368,7 +413,8 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 
 - Provision Wi-Fi (§4.1).
 - Wake → 6-digit code → add device on xiaozhi.me.
-- Hold a 20-second conversation. Log should show `emotion=` on replies.
+- Hold a 20-second conversation. Log should show `emotion=` on replies. **Until T3 amp is replaced:** LCD `SetChatMessage` + serial `>>` / `<<` count as hearing the reply (spec T3 hold 2026-08-20).
+- If Wi-Fi is up but the screen is `cloud_off` / serial `-0x2700` to `api.tenclass.net`, that is **§4.4** (TLS hostname), not a bad hotspot. Re-apply the skip-CN patch, do not re-provision Wi-Fi.
 - **This is the first software milestone.** Face is still upstream default. Motors still unused.
 
 ### T6 — Battery ADC (**HOLD** — skip until pack is trusted)

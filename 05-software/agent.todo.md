@@ -2,7 +2,7 @@
 
 Source of truth: [software-spec-v0.md](software-spec-v0.md). Bring-up: [developer.todo.md](developer.todo.md) (`[agent]` / `[you]` / `[both]`). Do not duplicate product debate. Work in **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)**, not this documentation repo.
 
-**Do not start Phase A board-folder copy until stock Xiaozhi has talked (developer T5).** Tonight is connect-only. `desktop-robot/` is a **firmware GPIO table**, not a new PCB — hardware is already wired. After T5, **stop at each gate** until the matching T-test is green.
+**T5 passed 2026-08-20** (hotspot + xiaozhi.me + English chat on LCD/serial; speaker T3 HOLD). Phase A is unblocked: copy donor → `desktop-robot/`. That folder is a **firmware GPIO table**, not a new PCB. Stop at each later gate until the matching T-test is green.
 
 Working copy: you may duplicate this file into the firmware repo while another agent codes. **Sync ticks back here before push.** Git rules: spec §14.
 
@@ -17,7 +17,9 @@ Working copy: you may duplicate this file into the firmware repo while another a
 
 ## Phase 0 — toolchain + donor flash
 
-Agent may run git clone, `idf.py build/flash/monitor`, and sdkconfig (see developer.todo `[agent]` / `[both]` rows). **You** still do hotspot, xiaozhi bind, and T5 judgment. Do not add `desktop-robot/` until T5 passes.
+Agent may run git clone, `idf.py build/flash/monitor`, and sdkconfig (see developer.todo `[agent]` / `[both]` rows). Phase 0 donor flash is done. **T5 passed 2026-08-20.**
+
+After `idf.py` fetches `78/esp-ml307`, re-apply spec **§4.4** (`git apply patches/esp-ml307-skip-hostname.patch`) or OTA/MQTT to `api.tenclass.net` will fail hostname check (`-0x2700`) even with a working hotspot.
 
 ## Phase A — our board (gate = T5)
 
