@@ -16,7 +16,7 @@ You are starting cold. There is no prior chat. Do not invent product decisions.
 
 1. `05-software/software-spec-v0.md` — **wins** all product/firmware arguments (including §14 git)
 2. `05-software/agent.todo.md` — your coding order
-3. `05-software/developer.todo.md` — **human only**; do not do these
+3. `05-software/developer.todo.md` — bring-up checklist; rows tagged `[agent]` / `[you]` / `[both]`. Agent runs what it can; human verifies T5+
 4. `03-hardware/hardware_doc/pin-config.md` + `03-hardware/wiring.svg` (SVG wins if they disagree)
 
 ## What this product is

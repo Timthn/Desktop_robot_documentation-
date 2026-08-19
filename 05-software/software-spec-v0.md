@@ -233,7 +233,7 @@ There is **no OpenAI / Qwen API key in the firmware** for this product. ASR / LL
 
 ### 4.1 Wi-Fi (device, not the repo)
 
-Hands-on checklist (hotspot, portal, bind): [developer.todo.md](developer.todo.md). Firmware coding order: [agent.todo.md](agent.todo.md).
+Hands-on checklist (hotspot, portal, bind): [developer.todo.md](developer.todo.md) — tags `[agent]` / `[you]` / `[both]`. Firmware coding: [agent.todo.md](agent.todo.md).
 
 1. First boot (or hold BOOT / click during `kDeviceStateStarting`) enters AP mode. SSID like `Xiaozhi-XXXX`.
 2. Phone on **2.4 GHz** (5 GHz will not work). iPhone hotspot: enable max compatibility.

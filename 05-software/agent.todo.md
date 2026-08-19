@@ -1,6 +1,6 @@
 # Agent todo — firmware only
 
-Source of truth: [software-spec-v0.md](software-spec-v0.md). Human / bench: [developer.todo.md](developer.todo.md). Do not duplicate product debate. Work in **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)**, not this documentation repo.
+Source of truth: [software-spec-v0.md](software-spec-v0.md). Bring-up: [developer.todo.md](developer.todo.md) (`[agent]` / `[you]` / `[both]`). Do not duplicate product debate. Work in **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)**, not this documentation repo.
 
 **Do not start Phase A board-folder copy until stock Xiaozhi has talked (developer T5).** Tonight is connect-only. `desktop-robot/` is a **firmware GPIO table**, not a new PCB — hardware is already wired. After T5, **stop at each gate** until the matching T-test is green.
 
@@ -15,9 +15,9 @@ Working copy: you may duplicate this file into the firmware repo while another a
 - Motor PWM before Phase A **and** B2 are green, and before C1 is fitted
 - Hide status bar or `SetChatMessage` until face art ships (Q3 / Q4)
 
-## Phase 0 — after developer has forked + IDF 6.0.2
+## Phase 0 — toolchain + donor flash
 
-Developer flashes **donor** first (spec §3.2). Agent: do not add `desktop-robot/` until that build exists.
+Agent may run git clone, `idf.py build/flash/monitor`, and sdkconfig (see developer.todo `[agent]` / `[both]` rows). **You** still do hotspot, xiaozhi bind, and T5 judgment. Do not add `desktop-robot/` until T5 passes.
 
 ## Phase A — our board (gate = T5)
 

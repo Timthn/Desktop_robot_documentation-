@@ -10,7 +10,7 @@ Firmware lives in a **separate repo**: [Timthn/Desktop_AI_buddy](https://github.
 |---|---|
 | [Product requirements](02-product/prd.md) | Goals, scope, face + voice + motion |
 | [Software spec v0](05-software/software-spec-v0.md) | Firmware phases, board config, bring-up tests |
-| [Developer todo](05-software/developer.todo.md) | Hands-on: hotspot, xiaozhi.me bind, bench tests |
+| [Developer todo](05-software/developer.todo.md) | Bring-up checklist — `[agent]` / `[you]` / `[both]` per step |
 | [Agent todo](05-software/agent.todo.md) | Firmware coding order in the xiaozhi fork (stop at hardware gates) |
 | [Cold-start prompt](05-software/cold-start-prompt.md) | Paste into a new firmware-folder chat |
 | [Pin config](03-hardware/hardware_doc/pin-config.md) | GPIO map and wiring rules |
