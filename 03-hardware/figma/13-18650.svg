@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="622.0 1067.0 106.0 166.0" width="106" height="166" font-family="Segoe UI, Microsoft JhengHei, sans-serif">
+
+<defs>
+  <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity=".18"/>
+  </filter>
+</defs>
+
+<rect x="640" y="1085" width="66" height="130" rx="8" fill="#B0BEC5" stroke="#546E7A" stroke-width="1.2" filter="url(#s)"/>
+<rect x="651" y="1085" width="44" height="12" rx="3" fill="#CFD8DC"/>
+<text x="673" y="1160" text-anchor="middle" font-size="12" font-weight="700" fill="#263238">18650</text>
+<text x="673" y="1176" text-anchor="middle" font-size="10" fill="#455A64">3.0–4.2V</text>
+<text x="673" y="1192" text-anchor="middle" font-size="9" fill="#C62828">電芯另買</text>
+<circle cx="706.0" cy="1104.0" r="4.2" fill="#FFCC80" stroke="#EF6C00" stroke-width="1"/>
+<circle cx="706.0" cy="1196.0" r="4.2" fill="#FFCC80" stroke="#EF6C00" stroke-width="1"/>
+</svg>

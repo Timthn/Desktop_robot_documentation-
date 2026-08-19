@@ -1,0 +1,32 @@
+%% 硬體組成拆解 — 和 hardware-mindmap.svg 同一份清單
+%% 貼進 Figma Mermaid 外掛，或 mermaid.live 匯出 SVG 再拖進 Figma Ungroup
+
+mindmap
+  root((硬體))
+    主控
+      ESP32-S3-DevKitC-1 N16R8
+      PSRAM 8MB / Flash 16MB
+      IPEX 天線 · 買到 GSM 款要驗頻段
+      勿接 19/20/35/36/37/45
+    顯示
+      2.8寸 ST7789V 240×320 無觸控
+      Donor bread-compact-wifi-lcd
+    音訊
+      INMP441 I2S 麥克風
+      MAX98357A + 3W 8Ω 喇叭
+    運動
+      TT 減速馬達 ×2 實驗室現成
+      黃輪 70mm ×2 + 牛眼輪 W420
+      TB6612FNG 雙路驅動
+      10kΩ STBY 下拉
+    感測
+      電池 ADC 分壓 GPIO1
+      v1 無防掉桌 / IMU
+    電源
+      18650 單節 + 電池盒
+      TP4056 Type-C 帶保護
+      1000µF 16V
+      翹板開關
+    線材雜項
+      杜邦線
+      牛眼輪 不接電

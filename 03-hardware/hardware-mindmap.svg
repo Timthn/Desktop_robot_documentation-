@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1360" viewBox="0 0 1180 1360">
+  <title>Desktop robot hardware breakdown</title>
+  <rect width="1180" height="1360" fill="#FFFFFF"/><text x="36" y="36" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="20" font-weight="700" fill="#111111">桌面機器人專案 ・ 組成拆解</text><text x="36" y="56" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="12" fill="#8A8A8A">硬體清單 desktop-robot-hardware.xlsx  ·  拖進 Figma 後可 Ungroup</text>
+  <path d="M168.0,706.0 H220.0 V200.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,200.0 H472.0 V113.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,200.0 H472.0 V171.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,200.0 H472.0 V229.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,200.0 H472.0 V287.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M168.0,706.0 H220.0 V388.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,388.0 H472.0 V359.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,388.0 H472.0 V417.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M168.0,706.0 H220.0 V518.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,518.0 H472.0 V489.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,518.0 H472.0 V547.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M168.0,706.0 H220.0 V706.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,706.0 H472.0 V619.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,706.0 H472.0 V677.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,706.0 H472.0 V735.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,706.0 H472.0 V793.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M168.0,706.0 H220.0 V894.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,894.0 H472.0 V865.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,894.0 H472.0 V923.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M168.0,706.0 H220.0 V1082.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,1082.0 H472.0 V995.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,1082.0 H472.0 V1053.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,1082.0 H472.0 V1111.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,1082.0 H472.0 V1169.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M168.0,706.0 H220.0 V1270.0 H248.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,1270.0 H472.0 V1241.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M416.0,1270.0 H472.0 V1299.0 H500.0" fill="none" stroke="#C9C9C9" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+  <rect x="36.0" y="678.0" width="132" height="56" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="102.0" y="700.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="16" font-weight="700" fill="#111111">硬體</text>
+  <text x="102.0" y="720.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="12" fill="#8A8A8A">Hardware</text>
+</g><g>
+  <rect x="248.0" y="174.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="194.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">主控</text>
+  <text x="332.0" y="214.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">MCU</text>
+</g><g>
+  <rect x="500.0" y="88.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="107.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">ESP32-S3-DevKitC-1 N16R8</text>
+  <text x="650.0" y="127.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Official Xiaozhi target (H01)</text>
+</g><g>
+  <rect x="500.0" y="146.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="165.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">PSRAM 8MB / Flash 16MB</text>
+  <text x="650.0" y="185.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">N16R8 — flash and PSRAM need 3.3V</text>
+</g><g>
+  <rect x="500.0" y="204.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="223.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">IPEX 天線</text>
+  <text x="650.0" y="243.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Ordered a GSM/GPRS one — band must cover 2400MHz</text>
+</g><g>
+  <rect x="500.0" y="262.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="281.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">勿接 19/20/35/36/37/45</text>
+  <text x="650.0" y="301.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">USB · octal PSRAM · VDD_SPI strapping</text>
+</g><g>
+  <rect x="248.0" y="362.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="382.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">顯示</text>
+  <text x="332.0" y="402.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">Display</text>
+</g><g>
+  <rect x="500.0" y="334.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="353.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">2.8″ ST7789V 240×320</text>
+  <text x="650.0" y="373.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">No-touch, 3.3V SPI — not ILI9341</text>
+</g><g>
+  <rect x="500.0" y="392.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="411.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">Donor bread-compact-wifi-lcd</text>
+  <text x="650.0" y="431.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">CONFIG_LCD_ST7789_240X320</text>
+</g><g>
+  <rect x="248.0" y="492.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="512.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">音訊</text>
+  <text x="332.0" y="532.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">Audio</text>
+</g><g>
+  <rect x="500.0" y="464.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="483.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">INMP441 I2S 麥克風</text>
+  <text x="650.0" y="503.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">VDD=3.3V · L/R=GND (left)</text>
+</g><g>
+  <rect x="500.0" y="522.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="541.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">MAX98357A + 3W 8Ω 喇叭</text>
+  <text x="650.0" y="561.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">SD → its own Vin = on, left channel</text>
+</g><g>
+  <rect x="248.0" y="680.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="700.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">運動</text>
+  <text x="332.0" y="720.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">Locomotion</text>
+</g><g>
+  <rect x="500.0" y="594.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="613.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">TT 減速馬達 ×2</text>
+  <text x="650.0" y="633.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Lab stock — do not buy</text>
+</g><g>
+  <rect x="500.0" y="652.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="671.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">黃輪 70mm ×2 + 牛眼輪 W420</text>
+  <text x="650.0" y="691.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Spacer = 35mm − measured caster height</text>
+</g><g>
+  <rect x="500.0" y="710.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="729.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">TB6612FNG 雙路驅動</text>
+  <text x="650.0" y="749.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Only new driver · VM=battery, VCC=3V3</text>
+</g><g>
+  <rect x="500.0" y="768.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="787.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">10kΩ STBY 下拉</text>
+  <text x="650.0" y="807.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Bridges off while GPIO14 floats at boot</text>
+</g><g>
+  <rect x="248.0" y="868.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="888.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">感測</text>
+  <text x="332.0" y="908.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">Sensing</text>
+</g><g>
+  <rect x="500.0" y="840.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="859.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">電池 ADC 分壓 GPIO1</text>
+  <text x="650.0" y="879.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">100k / 100k · AdcBatteryMonitor</text>
+</g><g>
+  <rect x="500.0" y="898.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="917.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">v1 無防掉桌 / IMU</text>
+  <text x="650.0" y="937.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">No TCRT5000 · no MPU6050</text>
+</g><g>
+  <rect x="248.0" y="1056.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="1076.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">電源</text>
+  <text x="332.0" y="1096.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">Power</text>
+</g><g>
+  <rect x="500.0" y="970.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="989.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">18650 單節 + 電池盒</text>
+  <text x="650.0" y="1009.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Holder is empty — buy the cell</text>
+</g><g>
+  <rect x="500.0" y="1028.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="1047.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">TP4056 Type-C 帶保護</text>
+  <text x="650.0" y="1067.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Charge only · OUT = pack voltage</text>
+</g><g>
+  <rect x="500.0" y="1086.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="1105.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">1000µF 16V</text>
+  <text x="650.0" y="1125.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Across TB6612 VM–GND (required)</text>
+</g><g>
+  <rect x="500.0" y="1144.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="1163.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">翹板開關</text>
+  <text x="650.0" y="1183.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Charge/flash OFF · run with USB out</text>
+</g><g>
+  <rect x="248.0" y="1244.0" width="168" height="52" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="332.0" y="1264.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">線材雜項</text>
+  <text x="332.0" y="1284.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="11" fill="#8A8A8A">Misc parts</text>
+</g><g>
+  <rect x="500.0" y="1216.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="1235.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">杜邦線 母對母 / 公對母</text>
+  <text x="650.0" y="1255.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Bring-up wiring (lab)</text>
+</g><g>
+  <rect x="500.0" y="1274.0" width="300" height="50" rx="10" fill="#FFFFFF" stroke="#111111" stroke-width="1.35"/>
+  <text x="650.0" y="1293.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">牛眼輪 不接電</text>
+  <text x="650.0" y="1313.0" text-anchor="middle" font-family="Inter, Microsoft JhengHei, Noto Sans TC, Arial, sans-serif" font-size="10.5" fill="#8A8A8A">Mechanical only · no GPIO</text>
+</g>
+</svg>

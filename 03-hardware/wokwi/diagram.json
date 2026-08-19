@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "author": "desktop-robot",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -259.2,
+      "left": -38.4,
+      "attrs": {
+        "text": "Desktop robot  |  visualization only (do not Play)\nSolder from ../wiring.svg  |  LCD here = ILI9341 stand-in for ST7789V 240x320 no-touch\nDo not copy MShop 2.4in (GPIO1 is ADC here, not LCD CS)\nForbidden: GPIO 19/20 USB, 35/36/37 PSRAM, 45 VDD_SPI strapping. Keep 43/44 UART0."
+      }
+    },
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 206.46,
+      "attrs": { "flashSize": "16" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "ant",
+      "top": -86.4,
+      "left": 201.6,
+      "attrs": { "text": "H01 ESP32-S3-DevKitC-1 N16R8\nR01 antenna: needed only on the WROOM-1U (U.FL socket)\n  ordered a GSM/GPRS one — must cover 2400 MHz" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "mic",
+      "top": -57.6,
+      "left": -355.2,
+      "attrs": {
+        "text": "H03 INMP441  (round mic)\nVDD → 3V3 bus\nGND, and L/R → GND too = left channel\nnever leave L/R floating\nWS=4  SCK=5  SD=6\nVDD never 5V"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "amp",
+      "top": 86.4,
+      "left": -355.2,
+      "attrs": {
+        "text": "H04 MAX98357A\nVin → 3V3 bus\nSD jumper to Vin on the module\n  = always on, left channel\n  open SD = 0V = shut down, silent\nDIN=7  BCLK=15  LRC=16\nGAIN float = 9dB (to GND = 12dB)"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "spk",
+      "top": 222.0,
+      "left": -331.2,
+      "attrs": { "volume": "0.1" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "spklbl",
+      "top": 192.0,
+      "left": -355.2,
+      "attrs": { "text": "H05 3W 8Ω square speaker\n(buzzer stand-in)\nwire to amp OUT+/OUT-\nnot to ESP32 GPIO" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "drv",
+      "top": 336.0,
+      "left": -355.2,
+      "attrs": {
+        "text": "H06 TB6612FNG\nVM = VBAT_SW  never 3V3 into VM\nVCC → 3V3 bus\nPWMA=8 AIN1=9 AIN2=10\nPWMB=11 BIN1=12 BIN2=13\nSTBY=14 + R3 10k to GND\nAO1/2 left TT   BO1/2 right TT\nR04 C1 1000uF 16V across VM–GND"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "motors",
+      "top": 547.2,
+      "left": -355.2,
+      "attrs": { "text": "H11 TT left + right  (lab, do not buy)\nH07 ball caster W420  mechanical only\n  spacer = 35mm - its measured height" }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -37.83,
+      "left": 542.17,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lcdlbl",
+      "top": -96.0,
+      "left": 528.0,
+      "attrs": {
+        "text": "H02 ST7789V 2.8in 240x320 no-touch\nVCC=3V3  not 5V  |  leave MISO and T_* open\nBL=42  CS=41  DC=40  RST=39  MOSI=47  SCK=21\nRST moved off GPIO45: that pin is VDD_SPI strapping, leave 45 open"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "bus3v3",
+      "top": 624.0,
+      "left": 192.0,
+      "attrs": {
+        "text": "3V3 bus (two 3V3 holes are already tied on the DevKit)\nOne wire out of 3V3 → breadboard red rail → mic / amp Vin / LCD VCC / TB6612 VCC\nDo not stuff five Duponts into one hole.  GND same idea (black rail)."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "pwr",
+      "top": 720.0,
+      "left": -355.2,
+      "attrs": {
+        "text": "R02 18650 (buy cell) → H09 holder B+/B-\nH08 TP4056 Type-C  OUT = pack V, not 5V\nUSB-C on TP4056 = charge only\nCharge: switch OFF + TP4056 Type-C\nFlash: switch OFF + DevKit USB\nRun: unplug DevKit USB, switch ON"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw",
+      "top": 729.2,
+      "left": 211.2,
+      "attrs": { "bounce": "0" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "swlbl",
+      "top": 787.2,
+      "left": 192.0,
+      "attrs": { "text": "H10 rocker  OUT+ → VBAT_SW\nVBAT_SW → DevKit left 5V  +  TB6612 VM  +  R1" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 388.8,
+      "left": 556.8,
+      "rotate": 90,
+      "attrs": { "value": "100000" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "r1lbl",
+      "top": 355.2,
+      "left": 576.0,
+      "attrs": { "text": "R05 R1 100k\nVBAT_SW → GPIO1" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 489.6,
+      "left": 556.8,
+      "rotate": 90,
+      "attrs": { "value": "100000" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "r2lbl",
+      "top": 556.8,
+      "left": 576.0,
+      "attrs": { "text": "R05 R2 100k\nGPIO1 → GND\nseries ÷2  full pack 4.20V → pin 2.10V" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "onboard",
+      "top": 864.0,
+      "left": 192.0,
+      "attrs": { "text": "Onboard: RGB GPIO48  BOOT GPIO0" }
+    }
+  ],
+  "connections": [
+    ["$serialMonitor:RX", "esp:TX", "", []],
+    ["$serialMonitor:TX", "esp:RX", "", []],
+
+    ["lcd:VCC", "esp:3V3.1", "#1565C0", ["v20", "h-40"]],
+    ["lcd:GND", "esp:GND.3", "black", ["v28", "h-40"]],
+    ["lcd:LED", "esp:42", "#1565C0", ["h-40"]],
+    ["lcd:CS", "esp:41", "#1565C0", ["h-40"]],
+    ["lcd:D/C", "esp:40", "#1565C0", ["h-40"]],
+    ["lcd:RESET", "esp:39", "#1565C0", ["h-40"]],
+    ["lcd:MOSI", "esp:47", "#1565C0", ["h-40"]],
+    ["lcd:SCK", "esp:21", "#1565C0", ["h-40"]],
+
+    ["sw:2", "esp:5V", "#EF6C00", ["v-20"]],
+    ["sw:2", "r1:1", "#EF6C00", ["h120", "v-200"]],
+    ["r1:2", "esp:1", "#EF6C00", ["h-80"]],
+    ["r1:2", "r2:1", "#EF6C00", ["v20"]],
+    ["r2:2", "esp:GND.3", "black", ["h-80"]]
+  ],
+  "dependencies": {}
+}

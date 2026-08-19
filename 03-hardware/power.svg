@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 920" width="1400" height="920" font-family="Segoe UI, Microsoft JhengHei, sans-serif">
+<rect width="100%" height="100%" fill="#F4F5F7"/>
+<defs>
+<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity=".18"/></filter>
+<marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#EF6C00"/></marker>
+</defs>
+<text x="40" y="36" font-size="24" font-weight="700" fill="#EF6C00">供電說明</text>
+<text x="40" y="58" font-size="13" fill="#546E7A">和 wiring.svg 同一張橘色電池軌　·　焊腳以 wiring.svg 為準　·　OUT = 電池電壓，不是 5V　·　沒有 AXP</text>
+<g transform="translate(40,68)">
+  <rect x="0" y="0" width="14" height="8" rx="2" fill="#EF6C00"/>
+  <text x="18" y="8" font-size="11" fill="#37474F">VBAT_SW</text>
+  <rect x="110" y="0" width="14" height="8" rx="2" fill="#00897B"/>
+  <text x="128" y="8" font-size="11" fill="#37474F">3V3 邏輯</text>
+  <rect x="220" y="0" width="14" height="8" rx="2" fill="#2E7D32"/>
+  <text x="238" y="8" font-size="11" fill="#37474F">VM 馬達</text>
+</g>
+
+<!-- same order as wiring.svg bottom: 18650 → TP4056 → switch -->
+<rect x="40" y="96" width="200" height="130" rx="8" fill="#B0BEC5" stroke="#546E7A" stroke-width="1.2" filter="url(#s)"/>
+<rect x="108" y="96" width="64" height="12" rx="3" fill="#CFD8DC"/>
+<text x="140" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#263238">18650</text>
+<text x="140" y="170" text-anchor="middle" font-size="12" fill="#455A64">3.0–4.2 V</text>
+<text x="140" y="190" text-anchor="middle" font-size="12" fill="#C62828">標 4200mAh 不可信</text>
+<text x="140" y="210" text-anchor="middle" font-size="11" fill="#546E7A">只接 B+ / B-　·　要做壓降測試</text>
+
+<rect x="300" y="96" width="280" height="130" rx="8" fill="#263238" stroke="#111" stroke-width="1.2" filter="url(#s)"/>
+<text x="440" y="126" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">TP4056 Type-C</text>
+<text x="440" y="150" text-anchor="middle" font-size="12" fill="#E0E0E0">OUT = 電池電壓 不是 5V</text>
+<text x="440" y="172" text-anchor="middle" font-size="12" fill="#E0E0E0">B+ B- ｜ OUT+ OUT- ｜ 六焊盤 = 保護版</text>
+<rect x="385" y="186" width="110" height="22" rx="4" fill="#90CAF9" stroke="#1565C0"/>
+<text x="440" y="202" text-anchor="middle" font-size="11" fill="#0D47A1">USB-C 只充電</text>
+
+<rect x="640" y="110" width="160" height="100" rx="8" fill="#FAFAFA" stroke="#EF6C00" stroke-width="2" filter="url(#s)"/>
+<text x="720" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#E65100">翹板開關</text>
+<rect x="678" y="150" width="84" height="18" rx="9" fill="#EF6C00"/>
+<circle cx="742" cy="159" r="7" fill="#fff"/>
+<text x="656" y="196" font-size="11" fill="#E65100">IN</text>
+<text x="784" y="196" text-anchor="end" font-size="11" fill="#E65100">OUT</text>
+
+<text x="860" y="130" font-size="12" fill="#546E7A">OFF = 充電 / 燒錄</text>
+<text x="860" y="152" font-size="12" fill="#546E7A">ON = 運行</text>
+<text x="860" y="174" font-size="12" fill="#546E7A">切斷 OUT+ → VBAT_SW</text>
+<text x="860" y="196" font-size="12" fill="#546E7A">OUT- → 公共 GND</text>
+
+<path d="M 240,161 H 300" fill="none" stroke="#EF6C00" stroke-width="3" marker-end="url(#a)"/>
+<text x="270" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#EF6C00">B+/B-</text>
+<path d="M 580,161 H 640" fill="none" stroke="#EF6C00" stroke-width="3" marker-end="url(#a)"/>
+<text x="610" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#EF6C00">OUT+</text>
+
+<!-- VBAT_SW bus — three splits, same as wiring.svg -->
+<text x="700" y="258" text-anchor="middle" font-size="16" font-weight="700" fill="#EF6C00">VBAT_SW  （開關 OUT 之後）</text>
+<path d="M 720,210 V 268 H 40 H 1360" fill="none" stroke="#EF6C00" stroke-width="3"/>
+
+<!-- ① DevKit 5V = wiring left-row 5V -->
+<rect x="40" y="292" width="420" height="210" rx="8" fill="#1B5E20" stroke="#0D3B12" stroke-width="1.5" filter="url(#s)"/>
+<text x="56" y="322" font-size="15" font-weight="700" fill="#C8E6C9">① DevKit 左排 5V 腳</text>
+<text x="56" y="348" font-size="13" fill="#A5D6A7">wiring.svg：ESP32-S3-DevKitC-1 左下 5V</text>
+<text x="56" y="370" font-size="13" fill="#A5D6A7">VBAT_SW → 5V → 板上 LDO → 3V3</text>
+<text x="56" y="392" font-size="13" fill="#FFECB3">不要接到 3V3 腳（滿電 4.2 V 會超過晶片）</text>
+<text x="56" y="418" font-size="13" fill="#fff">3V3 再供：INMP441 VDD、MAX98357A Vin/SD、</text>
+<text x="56" y="440" font-size="13" fill="#fff">LCD VCC、TB6612 VCC（邏輯）</text>
+<text x="56" y="466" font-size="13" fill="#C8E6C9">量 3V3：滿電若 &lt; 3.2 V 或重開機，再加 5V 升壓</text>
+<text x="56" y="488" font-size="12" fill="#A5D6A7">Amp 3.3 V + 8 Ω ≈ 0.6–0.8 W，不是標稱 3 W</text>
+<path d="M 250,268 V 292" fill="none" stroke="#EF6C00" stroke-width="3" marker-end="url(#a)"/>
+
+<!-- ② VM + C1 -->
+<rect x="490" y="292" width="420" height="210" rx="8" fill="#33691E" stroke="#1B5E20" stroke-width="1.5" filter="url(#s)"/>
+<text x="506" y="322" font-size="15" font-weight="700" fill="#fff">② TB6612 VM ＋ C1 ＋ R3</text>
+<text x="506" y="346" font-size="13" fill="#C8E6C9">wiring.svg：VM = VBAT_SW，VCC = 3V3</text>
+<text x="506" y="368" font-size="13" fill="#FFECB3">不要把 3.3 V 送進 VM</text>
+<text x="506" y="392" font-size="13" fill="#fff">C1 1000 µF / 16 V：+ 接 VM，− 接 GND，短腳</text>
+<text x="506" y="414" font-size="13" fill="#FFCDD2">C1 尚未到手 —— 測馬達前一定要補上</text>
+<text x="506" y="436" font-size="13" fill="#fff">R3 10 kΩ：STBY → GND，開機馬達才不會亂動</text>
+<text x="506" y="458" font-size="13" fill="#fff">AO1/2 左 TT　BO1/2 右 TT（實驗室現成）</text>
+<text x="506" y="480" font-size="13" fill="#C8E6C9">堵轉浪湧由 C1 吃掉，S3 才不會重開機</text>
+<path d="M 700,268 V 292" fill="none" stroke="#EF6C00" stroke-width="3" marker-end="url(#a)"/>
+
+<!-- ③ ADC series matching wiring labels -->
+<rect x="940" y="292" width="420" height="210" rx="8" fill="#FFF3E0" stroke="#EF6C00" stroke-width="1.5" filter="url(#s)"/>
+<text x="956" y="322" font-size="15" font-weight="700" fill="#E65100">③ ADC 分壓  GPIO1</text>
+<text x="956" y="348" font-size="13" fill="#E65100">wiring.svg：R1 VBAT→GPIO1　R2 GPIO1→GND</text>
+<text x="956" y="374" font-size="13" fill="#6D4C41">VBAT_SW → R1 100 kΩ → GPIO1 → R2 100 kΩ → GND</text>
+<text x="956" y="396" font-size="13" fill="#6D4C41">串聯 ÷2，兩顆不要並聯</text>
+<text x="956" y="422" font-size="13" fill="#6D4C41">滿電 4.20 V → GPIO1 = 2.10 V</text>
+<text x="956" y="444" font-size="13" fill="#6D4C41">3.50 V 停馬達 → GPIO1 = 1.75 V</text>
+<text x="956" y="470" font-size="13" fill="#E65100">AdcBatteryMonitor　低電量臉 = sleepy</text>
+<text x="956" y="492" font-size="12" fill="#8D6E63">不要把電芯直接到 GPIO1　不要讀 CHRG</text>
+<path d="M 1150,268 V 292" fill="none" stroke="#EF6C00" stroke-width="3" marker-end="url(#a)"/>
+
+<!-- 3V3 loads — same four modules as wiring.svg -->
+<rect x="40" y="524" width="1320" height="88" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="1.2" filter="url(#s)"/>
+<text x="56" y="552" font-size="15" font-weight="700" fill="#1B5E20">3V3 軌（DevKit LDO 出來，wiring.svg 黃腳 3V3）</text>
+<text x="56" y="576" font-size="13" fill="#1B5E20">只給邏輯，馬達電流不走這裡。公共 GND：TP4056 OUT-、DevKit、功放、LCD、TB6612、喇叭。</text>
+<g transform="translate(56,588)">
+  <rect x="0" y="0" width="12" height="8" rx="2" fill="#00897B"/>
+  <text x="16" y="8" font-size="12" fill="#37474F">INMP441 VDD</text>
+  <rect x="160" y="0" width="12" height="8" rx="2" fill="#C2185B"/>
+  <text x="176" y="8" font-size="12" fill="#37474F">MAX98357A Vin / SD</text>
+  <rect x="360" y="0" width="12" height="8" rx="2" fill="#1565C0"/>
+  <text x="376" y="8" font-size="12" fill="#37474F">ST7789V VCC</text>
+  <rect x="520" y="0" width="12" height="8" rx="2" fill="#2E7D32"/>
+  <text x="536" y="8" font-size="12" fill="#37474F">TB6612 VCC</text>
+</g>
+
+<!-- operating rules — same three lines as wiring.svg footer -->
+<rect x="40" y="632" width="420" height="200" rx="8" fill="#FFEBEE" stroke="#EF9A9A" stroke-width="1.2" filter="url(#s)"/>
+<text x="56" y="664" font-size="15" font-weight="700" fill="#C62828">充電</text>
+<text x="56" y="696" font-size="14" fill="#B71C1C">開關 OFF + TP4056 Type-C</text>
+<text x="56" y="724" font-size="13" fill="#B71C1C">等滿電燈</text>
+<text x="56" y="752" font-size="13" fill="#B71C1C">充電時不要轉輪</text>
+<text x="56" y="780" font-size="13" fill="#B71C1C">堵轉電流會打保護 MOS</text>
+<text x="56" y="808" font-size="13" fill="#B71C1C">這個口 ≠ DevKit 燒錄口</text>
+
+<rect x="490" y="632" width="420" height="200" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="1.2" filter="url(#s)"/>
+<text x="506" y="664" font-size="15" font-weight="700" fill="#1565C0">燒錄 / 調試</text>
+<text x="506" y="696" font-size="14" fill="#1565C0">開關 OFF + DevKit USB</text>
+<text x="506" y="724" font-size="13" fill="#1565C0">不是 TP4056 那個 Type-C</text>
+<text x="506" y="752" font-size="13" fill="#1565C0">面板可以亮，馬達沒電</text>
+<text x="506" y="780" font-size="13" fill="#1565C0">（VM 被開關切斷）</text>
+
+<rect x="940" y="632" width="420" height="200" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="1.2" filter="url(#s)"/>
+<text x="956" y="664" font-size="15" font-weight="700" fill="#2E7D32">運行</text>
+<text x="956" y="692" font-size="14" fill="#2E7D32">拔 USB、開關 ON（拔 DevKit 那個）</text>
+<text x="956" y="716" font-size="13" fill="#2E7D32">量 3V3；GPIO1 滿電 = 2.10 V</text>
+<text x="956" y="740" font-size="13" fill="#C62828">開機輪子不能抽動 = R3 沒接好</text>
+<text x="956" y="764" font-size="13" fill="#2E7D32">先加 C1 再測馬達</text>
+<text x="956" y="788" font-size="13" fill="#2E7D32">USB 和電池不要同時頂 5V 腳</text>
+<text x="956" y="812" font-size="13" fill="#2E7D32">電芯壓降大就換芯或加升壓</text>
+
+<text x="40" y="860" font-size="12" fill="#C62828">紅腳不要接：GPIO19/20 USB · GPIO35/36/37 octal PSRAM · GPIO45/46 strapping（45 拉高會把 flash 切到 1.8V）· TX/RX 43/44 留給 UART0</text>
+<text x="40" y="882" font-size="12" fill="#546E7A">充電：開關 OFF + TP4056 Type-C　燒錄：開關 OFF + DevKit USB　運行：拔 USB、開關 ON　充電時不要轉輪</text>
+<text x="40" y="906" font-size="11" fill="#78909C">接線圖：wiring.svg　·　腳位理由：hardware_doc/pin-config.md　·　零件參數：hardware_doc/hardware-spec.md　·　腳位數字以 wiring.svg 為準</text>
+</svg>

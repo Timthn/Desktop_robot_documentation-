@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1128.0 732.0 128.0 90.0" width="128" height="90" font-family="Segoe UI, Microsoft JhengHei, sans-serif">
+
+<defs>
+  <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity=".18"/>
+  </filter>
+</defs>
+
+<rect x="1148" y="750" width="88" height="54" rx="8" fill="#FFF3E0" stroke="#EF6C00" stroke-width="1.2" filter="url(#s)"/>
+<text x="1192" y="768" text-anchor="middle" font-size="11" font-weight="700" fill="#E65100">R1 100k</text>
+<text x="1192" y="784" text-anchor="middle" font-size="9" fill="#EF6C00">VBAT→GPIO1</text>
+<circle cx="1148.0" cy="794.0" r="4.2" fill="#FFCC80" stroke="#EF6C00" stroke-width="1"/>
+<circle cx="1236.0" cy="794.0" r="4.2" fill="#FFCC80" stroke="#EF6C00" stroke-width="1"/>
+</svg>

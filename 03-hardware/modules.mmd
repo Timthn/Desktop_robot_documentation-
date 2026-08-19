@@ -1,0 +1,62 @@
+%% 桌面機器人模組 — 貼進 Figma Mermaid 外掛，或 mermaid.live 匯出 SVG 再拖進 Figma Ungroup
+%% 焊線仍以 wiring.svg 為準
+
+flowchart TB
+  subgraph MCU["主控"]
+    ESP["ESP32-S3-DevKitC-1 N16R8<br/>WROOM-1U 才要外接天線 · 勿接 GPIO19/20/35/36/37/45"]
+  end
+
+  subgraph AUDIO["音訊"]
+    MIC["INMP441 圓形麥<br/>WS=4 SCK=5 SD=6 · VDD=3V3<br/>L/R 接 GND = 選左聲道，必接"]
+    AMP["MAX98357A<br/>DIN=7 BCLK=15 LRC=16 · Vin=3V3<br/>SD 接該板 Vin = 常開機＋左聲道，必接"]
+    SPK["喇叭 3W 8Ω<br/>方形外框 · 接 AMP OUT+/OUT-"]
+  end
+
+  subgraph DISPLAY["顯示"]
+    LCD["ST7789V 2.8寸 240×320 無觸控<br/>SCK=21 MOSI=47 CS=41 DC=40 RST=39 BL=42 · VCC=3V3"]
+  end
+
+  subgraph MOTION["運動"]
+    DRV["TB6612FNG<br/>PWMA=8 AIN1=9 AIN2=10 / PWMB=11 BIN1=12 BIN2=13 / STBY=14"]
+    C1["C1 1000µF 16V<br/>跨 VM–GND"]
+    R3["R3 10k · STBY→GND<br/>開機浮接時馬達不亂動"]
+    ML["TT 左輪 · 實驗室現成"]
+    MR["TT 右輪 · 實驗室現成"]
+  end
+
+  subgraph POWER["電源"]
+    CELL["18650 3.0–4.2V<br/>電芯另買"]
+    TP["TP4056 Type-C 帶保護<br/>OUT=電池電壓 不是5V · USB-C只充電"]
+    SW["翹板開關<br/>OFF=充電/燒錄 · ON=運行"]
+    R1["R1 100k · VBAT→GPIO1"]
+    R2["R2 100k · GPIO1→GND"]
+  end
+
+  BUS3V3["3V3 排 · 兩孔相通 · 用麵包板紅排分線"]
+  VBAT["VBAT_SW"]
+
+  CELL --- TP
+  TP -->|OUT+| SW
+  TP -->|OUT-| ESP
+  SW --> VBAT
+  VBAT --> ESP
+  VBAT --> DRV
+  VBAT --> R1
+  R1 --> ESP
+  R2 --> ESP
+
+  ESP --- BUS3V3
+  BUS3V3 --> MIC
+  BUS3V3 --> AMP
+  BUS3V3 --> LCD
+  BUS3V3 --> DRV
+
+  MIC -->|I2S| ESP
+  AMP -->|I2S| ESP
+  AMP --> SPK
+  LCD -->|SPI| ESP
+  ESP -->|GPIO 8–14| DRV
+  C1 --- DRV
+  R3 --- DRV
+  DRV --> ML
+  DRV --> MR
