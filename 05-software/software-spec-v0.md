@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | **v0 draft** — follow this, then ask / answer the questions in §12 |
-| Date | 2026-08-18 |
+| Date | 2026-08-20 |
 | Product | Desk voice companion on wheels |
 | Firmware base | Fork [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) |
 | Cloud | Official [xiaozhi.me](https://xiaozhi.me) — no self-hosted server in v0 |
@@ -19,15 +19,16 @@ Do not start PWM / MCP until Phase A (stock Xiaozhi voice) and Phase B (face) bo
 
 ### Keep from the PRD (do not reopen)
 
-- Fork upstream. Add a **new board**. Do not edit `bread-compact-wifi-lcd` in place (OTA would collide).
+- Fork upstream. Add a **new firmware board folder**. That is a software pin table, **not a new PCB**. Hardware is already wired per [pin-config.md](../03-hardware/hardware_doc/pin-config.md) — do not resolder for “custom board”. Do not edit `bread-compact-wifi-lcd` in place (OTA would collide).
 - Do not rewrite Application, the voice WebSocket, or ESP-SR.
-- Emotion **names** stay the official 21. Mapping happens in `SetEmotion`.
+- Emotion **names** stay the official 21. The cloud JSON field `emotion` **is** the display contract: every voice reply that includes it must change the face on this board. Mapping happens in `SetEmotion`. Do not invent a second emotion channel.
 - Cloud is xiaozhi.me. Device-side MCP is enough for wheels.
 - Unique board type / OTA channel.
 - `USE_EMOTE_MESSAGE_STYLE` **off**. Do not use [xiaozhi-assets-generator](https://github.com/78/xiaozhi-assets-generator) / `assets.bin` for the face. (See §1.1.)
 - **Battery hardware is on hold.** Phase A runs from **USB only**. Do not wire `AdcBatteryMonitor` / low-battery `Move()` lock until the pack is trustworthy. If a rocker is already in circuit and fights the USB 5V pin, still flash with the switch **off**; otherwise ignore the battery sentence.
 - LCD RST is **GPIO39**, never GPIO45. Matches [pin-config.md](../03-hardware/hardware_doc/pin-config.md) (donor board uses 45 — we must change it).
-- **Chat text is test-only.** Product is face + voice. Keep Xiaozhi’s `SetChatMessage` through Phase A / LCD bring-up so you can see the model reply without guessing the speaker. After voice is proven, override `SetChatMessage` to a no-op so the PNG is not covered. Do not ship a scrolling transcript.
+- **Chat text and status bar stay through bring-up.** Product is still face + voice (no transcript). Keep Xiaozhi `SetChatMessage` **and** the top status bar until face art ships. Then hide both together so the PNG is not covered. Do not ship a scrolling transcript.
+- **Speak English.** Firmware UI language **en-US**, wake **Hi ESP**, xiaozhi.me conversation language **English**. Role prompt in English.
 - **RGB LED is onboard**, not a jumper. GPIO38 and GPIO48 on the header stay **empty**. Firmware `BUILTIN_LED_GPIO` is 48 (DevKitC-1 v1.0) or 38 (v1.1). Empty headers are correct; do not solder a second LED there.
 
 ### Changed from the PRD for v0 (on purpose)
@@ -38,7 +39,9 @@ PRD §9 wanted LVGL parametric eyes and listed PNG packs as a non-goal. Chat sin
 
 v0 therefore ships **21 full-screen bitmaps + a thin liveliness layer**, not a parameter table of eye geometry. Parametric LVGL eyes remain a **v1** option if the PNG face feels dead after Phase B3.
 
-Art path (locked 2026-08-20): you supply the design; we **generate 21 PNGs** from it, then **map** `emotion` → file. That is still “our tree”, not Xiaozhi’s emoji partition.
+Art path (locked 2026-08-20): you supply the design; we generate 21 PNGs from it, then map `emotion` → file. That is still “our tree”, not Xiaozhi’s emoji partition.
+
+**Do not generate the 21 PNGs yet.** Wait until Q1 is locked (LCD invert / `SWAP_XY` / mirror after T2). Placeholder / solid-colour frames are OK for B1. Final art size follows the **active pixels after geometry**, likely 320×240 landscape.
 
 ### 1.1 What `USE_EMOTE_MESSAGE_STYLE` / `assets.bin` actually is
 
@@ -47,7 +50,7 @@ Xiaozhi can draw a face two ways:
 | Path | What it is | We use it? |
 |---|---|---|
 | **Official emoji partition** | Flash has a SPIFFS/assets slot. [xiaozhi-assets-generator](https://github.com/78/xiaozhi-assets-generator) packs wake-word models + Twemoji + fonts into `assets.bin`. Firmware `EmoteDisplay` reads that partition. Needs `USE_EMOTE_MESSAGE_STYLE` **on**. | **No.** Known failure: black screen, `Animation source not set` / `No emoji data found`. |
-| **Our `SetEmotion` mapping** | Cloud still sends `"emotion": "happy"`. We override `SetEmotion` and show **our** 320×240 PNG (or LVGL `.c`). Files live in `main/assets/faces/` and are compiled in. | **Yes.** |
+| **Our `SetEmotion` mapping** | Cloud still sends `"emotion": "happy"` on the voice WebSocket. We override `SetEmotion` and show **our** PNG (or LVGL `.c`) for that name. Files live in `main/assets/faces/` and are compiled in. The screen tracks the conversation, not a local random picker. | **Yes.** |
 
 “Do not take the official emoji-partition path” means: leave emote/expression partition **off** in menuconfig; never flash a generator `assets.bin` as the face. You can still use the generator later for a **custom wake-word model pack** — that is a different file, after voice works.
 
@@ -68,10 +71,10 @@ Out of v0: per-eye pupils, blink, GIF, downloading faces from a URL, `EmoteDispl
 
 ## 2. Code tree (what we add vs what we leave)
 
-Firmware lives in a **separate git repo** (the fork), not inside this documentation repo.
+Firmware lives in a **separate git repo**, not this documentation repo: [Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy) (tree is a fork / clone of [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)).
 
 ```
-xiaozhi-esp32/                          # your fork of 78/xiaozhi-esp32
+Desktop_AI_buddy/                      # https://github.com/Timthn/Desktop_AI_buddy
 ├── main/
 │   ├── boards/
 │   │   ├── bread-compact-wifi-lcd/     # DONOR — copy, then leave it alone
@@ -115,20 +118,19 @@ Upstream now prefers **ESP-IDF v6.0.2** ([xiaozhi-esp32 README](https://github.c
 
 **Do not use PlatformIO** for this firmware. `78/xiaozhi-esp32` is an **ESP-IDF CMake** tree (`idf.py`). PlatformIO can wrap IDF for other projects; it will fight this repo’s `sdkconfig` / managed components / ESP-SR. Official path: **VS Code or Cursor + Espressif IDF extension**, IDF **v6.0.2**.
 
-`<you>` in clone URLs is a **placeholder for your GitHub username**, not a literal folder. After you fork, the URL looks like `https://github.com/aazh0/xiaozhi-esp32.git`.
+Firmware repo is **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)** — that is where custom board code goes. Upstream source is [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32). If `Desktop_AI_buddy` is still empty, push a `--recursive` clone of upstream into it first (`origin` = buddy, `upstream` = 78/xiaozhi-esp32). Cursor GitHub MCP is `Timthngan`; add that account as collaborator if an agent needs to push.
 
 **You do these yourself:**
 
-1. Browser: open [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) → **Fork** (your account).
-2. Install [ESP-IDF v6.0.2](https://github.com/espressif/esp-idf/releases/tag/v6.0.2) via VS Code / Cursor **Espressif IDF** extension (or Espressif’s Windows installer). Pick the IDF terminal, not a random PowerShell.
-3. Clone **your fork** (replace `YOUR_GITHUB_USER`):
+1. Clone the firmware repo (after it contains the xiaozhi tree):
    ```text
-   git clone --recursive https://github.com/YOUR_GITHUB_USER/xiaozhi-esp32.git
-   cd xiaozhi-esp32
+   git clone --recursive https://github.com/Timthn/Desktop_AI_buddy.git
+   cd Desktop_AI_buddy
    idf.py set-target esp32s3
    ```
-4. USB: DevKitC-1 = onboard USB-serial. Windows may need the [Espressif USB driver](https://dl.espressif.com/dl/idf-driver/). Device Manager shows `COM*`.
-5. First flash uses the **donor board** in menuconfig (next section). Creating `desktop-robot/` comes after that build works.
+2. Install [ESP-IDF v6.0.2](https://github.com/espressif/esp-idf/releases/tag/v6.0.2) via VS Code / Cursor **Espressif IDF** extension (or Espressif’s Windows installer). Pick the IDF terminal, not a random PowerShell.
+3. USB: DevKitC-1 = onboard USB-serial. Windows may need the [Espressif USB driver](https://dl.espressif.com/dl/idf-driver/). Device Manager shows `COM*`.
+4. First flash uses the **donor board** in menuconfig (next section). Creating `desktop-robot/` comes **after** stock Xiaozhi talks on this desk.
 
 Stay on Windows for this tree. Linux is faster but not required.
 
@@ -153,7 +155,7 @@ Menu (names drift slightly by version; look for Xiaozhi / Board):
 | Partition table | default 16 MB (`partitions/v2/16m.csv` if offered) | |
 | Connection | **WebSocket** (not MQTT+UDP) | |
 | Wake word | built-in **Hi ESP** / `wn9_hiesp` for first English bring-up | See §3.4. Not 「你好小智」 if UI language is English. |
-| Language | **en-US** | UI / prompts. Conversation language is also set on xiaozhi.me. |
+| Language | **en-US** | Device UI **and** conversation. xiaozhi.me language = English too. |
 | Emote / expression partition | **off** | §1.1 — not our face path. |
 
 Then:
@@ -167,9 +169,18 @@ Rocker switch **off** while flashing **if the battery path is connected** (USB v
 
 **Stop here if this build fails.** Do not add a custom board on a broken IDF install.
 
-### 3.3 Then add our board
+### 3.3 Then add our firmware board folder (`desktop-robot/`)
 
-Copy, then retarget. Official steps: [custom-board.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/custom-board.md).
+**This is not a new PCB.** The robot is already soldered. Xiaozhi “Board Type” is the folder `main/boards/…` + `config.h` GPIOs. Menuconfig picks which table the firmware uses.
+
+| Already true on the desk | Still only in software |
+|---|---|
+| Wires match [pin-config.md](../03-hardware/hardware_doc/pin-config.md) | Firmware still thinks it is the donor breadboard |
+| Mic 4/5/6, speaker 7/15/16 | Same as donor → stock flash can talk **tonight** |
+| LCD RST on **GPIO39** | Donor drives **GPIO45** → **black screen is expected** on first flash |
+| TB6612 on 8–14 | Donor has no motor code until Phase C |
+
+Copy, then retarget. Official steps: [custom-board.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/custom-board.md). Do this **after** stock Xiaozhi talks (T5). Do not rewire.
 
 ```text
 main/boards/bread-compact-wifi-lcd  →  main/boards/desktop-robot
@@ -222,6 +233,8 @@ There is **no OpenAI / Qwen API key in the firmware** for this product. ASR / LL
 
 ### 4.1 Wi-Fi (device, not the repo)
 
+Hands-on checklist (hotspot, portal, bind): [developer.todo.md](developer.todo.md). Firmware coding order: [agent.todo.md](agent.todo.md).
+
 1. First boot (or hold BOOT / click during `kDeviceStateStarting`) enters AP mode. SSID like `Xiaozhi-XXXX`.
 2. Phone on **2.4 GHz** (5 GHz will not work). iPhone hotspot: enable max compatibility.
 3. Browser `192.168.4.1` → pick home SSID → password → save.
@@ -245,8 +258,8 @@ Do these after the device shows up, **before** writing motor MCP:
 | Setting | v0 |
 |---|---|
 | Model | default Qwen realtime is fine |
-| Role / 人设 | desk robot; later add “you may call move tools; keep motions short” (Phase C) |
-| Language | 中文 |
+| Role / persona | English desk robot; later add “you may call move tools; keep motions short; stop when asked” (Phase C) |
+| Language | **English** (same as firmware en-US) |
 | MCP | leave on — device tools advertise themselves |
 | OTA | default official channel. Unique `desktop-robot` type so stock breadboard firmware cannot overwrite us |
 
@@ -389,28 +402,33 @@ Rule: **do not start the next phase’s code until the previous gate is green on
 
 ## 8. Phase B — Face module (first custom software)
 
-### 8.1 Contract (unchanged upstream)
+### 8.1 Contract (unchanged upstream) — face follows the conversation
+
+This is not a screensaver. Xiaozhi’s cloud reply already carries an `emotion` string with the spoken answer. That same string is what this board must show.
 
 ```text
-cloud JSON  emotion: "happy"
-  → Application
+xiaozhi.me  (voice WebSocket)
+  JSON  { "emotion": "happy",  …audio / text… }
+  → Application (upstream, do not rewrite)
   → Board::GetDisplay()->SetEmotion("happy")
   → RobotFaceDisplay::SetEmotion
   → show faces/happy  (+ crossfade, start bob)
 ```
 
-Synonyms in `SetEmotion` only: `smile` → `happy`, `idle` → `neutral`. Unknown → `neutral`. Never blank the screen.
+If a reply has no `emotion` field, keep the current face (do not flash `neutral`). Synonyms in `SetEmotion` only: `smile` → `happy`, `idle` → `neutral`. Unknown names → `neutral`. Never blank the screen.
 
-Do not parse the emoji character (`😊`). The key is the English `emotion` string.
+Do not parse the emoji character (`😊`). The key is the English `emotion` string from JSON.
+
+Phase B2 gate: serial log shows `emotion=` from the cloud **and** the matching bitmap is on the LCD in the same turn. If those two disagree, the mapping is wrong — not “art later”.
 
 ### 8.2 Class shape
 
 ```text
 RobotFaceDisplay : public LcdDisplay   (or current LCD base)
   override SetEmotion(const char* emotion)
-  keep SetStatus from parent (Q3 still open)
-  Phase A: keep SetChatMessage (debug text on screen)
-  After A: override SetChatMessage to no-op (product is face + speaker)
+  keep SetStatus from parent until face art (Q3)
+  keep SetChatMessage until face art (debug text + fonts)
+  When face ships: hide status bar + SetChatMessage no-op together
 ```
 
 Board `InitializeDisplay()` constructs `RobotFaceDisplay` instead of `SpiLcdDisplay`.
@@ -423,7 +441,7 @@ Filenames **are** the protocol names:
 
 `neutral` `happy` `laughing` `funny` `sad` `angry` `crying` `loving` `embarrassed` `surprised` `shocked` `thinking` `winking` `cool` `relaxed` `delicious` `kissy` `confident` `sleepy` `silly` `confused`
 
-Canvas: **final panel orientation** (likely 320×240). Fill the active area; the glass only lights ~58×43 mm, so do not put important pupils in a fat bezel.
+Canvas: **do not export final art until Q1.** After T2, lock invert / mirror / `SWAP_XY`, then generate at that pixel size (likely 320×240 landscape). Fill the active area; the glass only lights ~58×43 mm, so do not put important pupils in a fat bezel.
 
 Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed. 16 MB flash can hold it if we store compressed PNG and decode one frame into PSRAM (N16R8 has 8 MB). v0 implementation choice (pick in Q2): either LVGL `.c` arrays or decode-from-flash. Do not ship 21 raw RGB565 copies plus firmware plus wake models if the linker complains — then compress.
 
@@ -437,7 +455,7 @@ Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed. 16
 
 - `assets.bin` / assets-generator / `EmoteDisplay`
 - GIF
-- Closing the status bar (unless it covers the pupils — then shrink, do not rewrite LVGL)
+- Hiding the status bar or chat text in Phase B (keep both until face art; then remove together)
 
 ---
 
@@ -453,10 +471,14 @@ One function the rest of the world calls:
 Move(direction, duration_ms)
   direction: forward | backward | left | right | spin
   duration_ms: default 500, min 100, max 3000  — hard stop even if the model asks for more
+
+Stop()
+  immediate: PWM 0, STBY low, cancel pending fallback. No coast past the call.
 ```
 
 - LEDC PWM on GPIO8 / 11. Direction pins 9/10 and 12/13. `STBY` high only while moving.
-- Mutex. Last command wins. Listening state **blocks** motion (PRD).
+- Mutex. Last command wins. **`Stop()` wins over everything**, including emotion fallback and a Move that has not finished its duration.
+- Listening / new wake **stops motion** (PRD). User said stop → it stops, even mid-wiggle.
 - Pack voltage &lt; ~3.50 V (GPIO1 ~1.75 V) → refuse Move, optional `sleepy` face. **Skip this check while battery is on hold.**
 - Conservative duty in v0 (open item: exact %). Start low enough that it cannot leave the desk.
 - Do not `Move` while Type-C is charging (product rule; if we cannot detect charge, document “switch off to charge”).
@@ -472,16 +494,21 @@ properties:
   direction: string  forward|backward|left|right|spin
   duration_ms: int   100–3000, default 500
 callback: MotorDriver::Move(...)
+
+name: self.robot.stop
+description: Stop wheels immediately. User asked to stop, or new listen started.
+callback: MotorDriver::Stop()
 ```
 
-Built-in tools (`self.get_device_status`, volume, brightness) stay. We add this one.
+Built-in tools (`self.get_device_status`, volume, brightness) stay. We add these two. Role prompt must mention **stop when asked**.
 
-### 9.3 Make the model actually call it
+### 9.3 Emotion → motion fallback (locked: on, interruptible)
 
-Firmware does not contain the persona. After the tool exists:
+Firmware does not contain the persona. After the tools exist:
 
-1. xiaozhi.me role prompt: you have a body; short motions that fit the mood; not every sentence.
-2. Fallback if the model never calls tools: `SetEmotion("happy")` → tiny `spin` / `confused` → left-right. Must be easy to disable.
+1. xiaozhi.me role prompt **in English**: you have a body; short motions that fit the mood; **not every sentence**; **stop immediately when the user says stop**.
+2. **Fallback is in v0.** If the model never calls `self.robot.move`, `SetEmotion` may trigger a tiny mapped motion (`happy` → short spin, `confused` → left-right, etc.). Mapping table lives in board code, not in the cloud.
+3. **Stop beats fallback.** `Stop()`, new wake, and `listening` cancel the wiggle and drop STBY. Fallback must not queue behind a stop. A compile/runtime flag still exists to disable the whole mapping if it gets annoying — default **on**.
 
 ### 9.4 Wiring note
 
@@ -513,25 +540,25 @@ On-device HTTP + WebSocket panel: 21 emotion buttons, drive pad, battery %. Same
 
 Reply with numbers. Skip any that are still unknown; they stay open items.
 
-**Q1. LCD geometry after T2.** Invert? SWAP_XY? Mirror X/Y? (This locks PNG size.)
+**Q1. LCD geometry after T2.** Invert? SWAP_XY? Mirror X/Y? **Blocks final face PNG generation.** Until this is locked, Phase B uses placeholders only.
 
 **Q2. Face storage.** **Locked (a) for first bring-up:** 21 LVGL C arrays / compiled-in images generated from your art. (b) littlefs later if flash is tight.
 
-**Q3. Status bar.** Keep Xiaozhi’s top bar on the face, or hide it so the PNG is truly full-bleed?
+**Q3. Status bar.** **Locked:** keep Xiaozhi’s top bar through voice + LCD bring-up. Hide it later **together with chat text**, when face art ships — not before. Face art is not imminent.
 
-**Q4. Chat text on screen.** **Locked:** product = face + voice, no transcript. Keep Xiaozhi chat text **only while testing** Phase A / LCD orientation. Then disable `SetChatMessage`.
+**Q4. Chat text on screen.** **Locked:** product = face + voice, no transcript. Keep Xiaozhi chat text (and fonts) for testing until face art. Then disable `SetChatMessage` in the same change as hiding the status bar.
 
 **Q5. First wake word.** **Locked:** v0 = built-in **Hi ESP**. Custom **hello momo** after Phase A.
 
 **Q6. Motor v0 duty.** e.g. 30 / 40 / 50 %? Max duration 1000 vs 3000 ms?
 
-**Q7. Emotion → motion fallback.** Want it in v0, or role-prompt only until we see the model’s tool use?
+**Q7. Emotion → motion fallback.** **Locked: yes in v0**, and **stop always wins.** Cloud `emotion` can trigger a tiny Move if the model did not call the tool. User says stop / new listen / `self.robot.stop` → PWM 0 and STBY low immediately. Mapping must be easy to disable.
 
 **Q8. RGB LED pin.** **Locked as “onboard, headers empty”.** You did not miss a wire. GPIO38 and GPIO48 on the pin header stay unused. The WS2812 is already on the DevKit; firmware drives 48 (v1.0) or 38 (v1.1). Do not treat empty 38/48 as a soldering error. If the square LED never lights after T1, only then swap the macro. Some clones have no RGB — then skip.
 
-**Q9. Repo name / GitHub visibility.** Fork only, or also a second repo that submodules the fork + this documentation?
+**Q9. Repos.** **Locked: two repos.** Documentation: [Timthn/Desktop_robot_documentation-](https://github.com/Timthn/Desktop_robot_documentation-). Firmware: **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)** (xiaozhi tree inside; no submodule). If an agent must push firmware, add GitHub user `Timthngan` as collaborator on `Desktop_AI_buddy`.
 
-**Q10. Face art source.** **Locked:** you send the design; we generate 21 PNGs + mapping. Parametric LVGL eyes = v1.
+**Q10. Face art source.** **Locked:** you send the design; we generate 21 PNGs + mapping **after Q1**. Parametric LVGL eyes = v1. Do not gen final assets against a guessed 240×320.
 
 ---
 
@@ -539,10 +566,48 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 1. `desktop-robot` board builds, flashes, unique OTA type.
 2. Wake → xiaozhi.me conversation, 20 s, on our pins (RST 39, simplex I2S).
-3. Cloud `emotion` changes the full-screen face; unknown names → `neutral`.
+3. Cloud `emotion` on a voice reply changes the full-screen face in the same turn; unknown names → `neutral`.
 4. Idle face is not a frozen poster (bob or crossfade visible).
-5. `self.robot.move` exists, hard-capped, desk-safe; role prompt mentions it.
+5. `self.robot.move` exists, hard-capped, desk-safe; emotion fallback can wiggle; **`self.robot.stop` / user “stop” / new listen halt immediately**.
 6. Wheels do not move at power-on.
 7. No API keys in the git tree.
 
 When this list is true, open v0.1 for the LAN panel and duty-cycle tuning — not before.
+
+---
+
+## 14. Collaboration, git, and a second agent
+
+Two repos. Do not mix them.
+
+| Repo | What to commit | When to push |
+|---|---|---|
+| [Desktop_robot_documentation-](https://github.com/Timthn/Desktop_robot_documentation-) | Spec, pin-config, todos, Q answers | When a **phase gate is actually true on the desk**, or when we lock a spec decision |
+| [Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy) | Firmware only | Same gates. Never Wi-Fi passwords or API keys |
+
+**Source of truth stays in the documentation repo.** `software-spec-v0.md` wins product arguments. `agent.todo.md` / `developer.todo.md` are checklists, not a second spec.
+
+### 14.1 Push once per phase that passed
+
+Do not push “I started Phase A”. Push when the **human** has seen the gate:
+
+| Gate | Human saw | Then push |
+|---|---|---|
+| Phase 0 | Donor flash + serial alive (LCD may be black) | Firmware OK to have on GitHub; docs only if you changed them |
+| **Phase A / T5** | Hotspot + xiaozhi.me + **20 s English talk**, `emotion=` in log. After `desktop-robot/` exists: RST 39, screen not stuck on 45 | **Firmware + docs** (tick todos, write Q1 if T2 is known) |
+| Phase B2 | Cloud `emotion=` matches the face (placeholders OK) | Both repos |
+| Phase C | Short Move + **stop** really stops | Both repos |
+
+Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”.
+
+### 14.2 Copy the todo for another agent — then sync back before push
+
+Yes. A second Cursor window / agent should **not** invent a new plan.
+
+1. Copy [agent.todo.md](agent.todo.md) into the **firmware** workspace as a working checklist (e.g. `agent.todo.working.md`). Optionally copy [developer.todo.md](developer.todo.md) for the human sitting next to that agent.
+2. Point that agent at this documentation repo (or at least `software-spec-v0.md` + pin-config). Spec wins if the working copy disagrees.
+3. Tick boxes and add short notes in the **working copy** while coding.
+4. **Before `git push`:** merge ticks + any spec fixes back into **this** repo’s `05-software/agent.todo.md` (and `software-spec-v0.md` / Q1 if needed). Delete or stop using the working copy so it does not become a second source of truth.
+5. Do not rewrite product decisions in the working copy (language, RST, emote off, no keys). If something must change, edit the spec first, then the todos.
+
+Firmware `git push` goes to `Desktop_AI_buddy`. Documentation `git push` goes to `Desktop_robot_documentation-`. Two pushes after Phase A is the normal case.

@@ -2,7 +2,7 @@
 
 Design docs, hardware wiring, printable chassis, and software spec for a **desk voice companion on wheels** (Xiaozhi / ESP32-S3).
 
-Firmware lives in a **separate repo** (fork of [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)). This repo is the product + hardware + mechanical source of truth.
+Firmware lives in a **separate repo**: [Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy) (xiaozhi / ESP32-S3 tree). This documentation repo is the product + hardware + mechanical source of truth.
 
 ## Start here
 
@@ -10,6 +10,9 @@ Firmware lives in a **separate repo** (fork of [78/xiaozhi-esp32](https://github
 |---|---|
 | [Product requirements](02-product/prd.md) | Goals, scope, face + voice + motion |
 | [Software spec v0](05-software/software-spec-v0.md) | Firmware phases, board config, bring-up tests |
+| [Developer todo](05-software/developer.todo.md) | Hands-on: hotspot, xiaozhi.me bind, bench tests |
+| [Agent todo](05-software/agent.todo.md) | Firmware coding order in the xiaozhi fork (stop at hardware gates) |
+| [Cold-start prompt](05-software/cold-start-prompt.md) | Paste into a new firmware-folder chat |
 | [Pin config](03-hardware/hardware_doc/pin-config.md) | GPIO map and wiring rules |
 | [Hardware spec](03-hardware/hardware_doc/hardware-spec.md) | Parts and electrical limits |
 | [Power design](03-hardware/power-design.md) | Battery, charging, bring-up sequence |
@@ -31,6 +34,7 @@ Firmware lives in a **separate repo** (fork of [78/xiaozhi-esp32](https://github
 - Units: **mm**. Body origin at floor centre; **+Y forward** (screen), **+X right**, **+Z up**.
 - If `pin-config.md` and `wiring.svg` disagree, **fix the markdown** — the SVG is authoritative.
 - LCD reset is **GPIO39** (never GPIO45). Onboard RGB LED is **GPIO48 or 38** depending on DevKit revision — header pins stay empty.
+- Git: firmware in `Desktop_AI_buddy`, docs here. Push when a **phase actually passed** on hardware. Another agent may copy `05-software/agent.todo.md` as a working checklist — merge it back before push. Details in [software spec §14](05-software/software-spec-v0.md).
 
 ## Regenerate helpers
 
