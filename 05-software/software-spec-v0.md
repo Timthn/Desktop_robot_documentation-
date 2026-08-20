@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | **v0 draft** — follow this, then ask / answer the questions in §12 |
-| Date | 2026-08-20 |
+| Status | **v0 bring-up** — Phase A on the desk; face v0 shipped early; motors/battery/speaker wait on hardware |
+| Date | 2026-08-20 (checkpoint evening) |
 | Product | Desk voice companion on wheels |
 | Firmware base | Fork [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) |
 | Cloud | Official [xiaozhi.me](https://xiaozhi.me) — no self-hosted server in v0 |
@@ -11,7 +11,11 @@
 
 This file is the **software** source of truth. If it disagrees with the PRD on the face renderer, this spec wins for v0 (PNG mapping + cheap motion). Hardware pins still follow `pin-config.md`; if this file and the SVG disagree, the SVG wins.
 
-**Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face later. Do not wait for face art before wheels. PWM still needs C1 and a non-twitch idle (T0). Speaker T3 remains HOLD (MAX98357A).
+**Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face. PWM still needs C1 and a non-twitch idle (T0).
+
+**What actually happened the same day:** A landed (Q1 locked). Face PNGs were generated and flashed **before** T7 (human asked to see eyes). Motor MCP is in firmware but must not PWM until C1 + T0. Battery module and a real MAX98357A arrived; ADC stays disabled until the divider is soldered; speaker needs wiring only (no codec change).
+
+**Next on the bench:** T3 (hear TTS) → C1 + T0 → paste §9.6 → T7. Then T6 after the battery divider is on GPIO1.
 
 ---
 
@@ -25,7 +29,7 @@ This file is the **software** source of truth. If it disagrees with the PRD on t
 - Cloud is xiaozhi.me. Device-side MCP is enough for wheels.
 - Unique board type / OTA channel.
 - `USE_EMOTE_MESSAGE_STYLE` **off**. Do not use [xiaozhi-assets-generator](https://github.com/78/xiaozhi-assets-generator) / `assets.bin` for the face. (See §1.1.)
-- **Battery hardware is on hold.** Phase A runs from **USB only**. Do not wire `AdcBatteryMonitor` / low-battery `Move()` lock until the pack is trustworthy. If a rocker is already in circuit and fights the USB 5V pin, still flash with the switch **off**; otherwise ignore the battery sentence.
+- **Battery hardware is in hand, not trusted yet.** Phase A still runs from **USB only**. Firmware has `AdcBatteryMonitor` behind `BATTERY_MONITOR_ENABLE` (default 0) and a low-battery `Move()` lock behind `BATTERY_LOW_MOTOR_LOCK` (default 0). Do not turn those on until the 100 kΩ / 100 kΩ divider is soldered and GPIO1 reads ~2.10 V at a full cell. If a rocker is already in circuit and fights the USB 5V pin, flash with the switch **off**.
 - LCD RST is **GPIO39**, never GPIO45. Matches [pin-config.md](../03-hardware/hardware_doc/pin-config.md) (donor board uses 45 — we must change it). This unit’s donor LCD happened to image on RST 45 (2026-08-20); **still copy to `desktop-robot/`** before motors / landscape — do not keep developing on the donor folder.
 - **Chat text and status bar stay through bring-up.** Product is still face + voice (no transcript). Keep Xiaozhi `SetChatMessage` **and** the top status bar until face art ships. Then hide both together so the PNG is not covered. Do not ship a scrolling transcript.
 - **Speak English.** Firmware UI language **en-US**, wake **Hi ESP**, xiaozhi.me conversation language **English**. Role prompt in English.
@@ -39,9 +43,9 @@ PRD §9 wanted LVGL parametric eyes and listed PNG packs as a non-goal. Chat sin
 
 v0 therefore ships **21 full-screen bitmaps + a thin liveliness layer**, not a parameter table of eye geometry. Parametric LVGL eyes remain a **v1** option if the PNG face feels dead after Phase B3.
 
-Art path (locked 2026-08-20): you supply the design; we generate 21 PNGs from it, then map `emotion` → file. That is still “our tree”, not Xiaozhi’s emoji partition.
+Art path (locked 2026-08-20): generate 21 PNGs from the sprite sheet, then map `emotion` → file. That is still “our tree”, not Xiaozhi’s emoji partition.
 
-**Do not generate the 21 PNGs yet.** Face display is **deferred** until after motors. First lock Q1 as **landscape 320×240** (`DISPLAY_SWAP_XY true` expected). Placeholders only if someone starts B early.
+**v0 faces are on the device (2026-08-20).** Q1 is locked (landscape 320×240, invert on). Files live in firmware `main/assets/faces/`. Slicer: `scripts/slice_desktop_robot_faces.py`. Panel invert means on-disk PNGs look wrong (light gray + red); `_preview_on_glass.png` is the intended LCD look. Chat text and the status bar **stay** until we hide them together (Q3/Q4). Crossfade / idle bob (B3) is not done.
 
 ### 1.1 What `USE_EMOTE_MESSAGE_STYLE` / `assets.bin` actually is
 
@@ -348,7 +352,18 @@ MOTOR_STBY               14   # plus 10 kΩ to GND in hardware
 BATTERY_ADC_GPIO         1    # ADC1_CH0, after 100k/100k divider
 ```
 
-LCD: donor starts `CONFIG_LCD_ST7789_240X320` (`SWAP_XY false` = portrait). **Next software job after `desktop-robot/` exists:** landscape on the chassis — set `DISPLAY_SWAP_XY true` (and invert/mirror until text is upright). Lock those bits into this spec as **Q1**. Face PNGs wait until Q1.
+LCD on `desktop-robot/`: `CONFIG_LCD_ST7789_240X320`. **Q1 locked 2026-08-20** (human saw landscape chat + faces):
+
+```text
+DISPLAY_WIDTH            320
+DISPLAY_HEIGHT           240
+DISPLAY_SWAP_XY          true
+DISPLAY_MIRROR_X         true
+DISPLAY_MIRROR_Y         false
+DISPLAY_INVERT_COLOR     true
+```
+
+Because invert is on, LVGL black becomes white on glass. Face PNGs are **pre-inverted** in the slicer. Do not turn invert off to “fix” the eyes — that would invert the rest of the Xiaozhi UI. Battery ADC firmware flags stay 0 until the divider is soldered.
 
 ### 5.2 `config.json` (sketch)
 
@@ -392,17 +407,15 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 
 ### T2 — LCD
 
-- Stock `SpiLcdDisplay` from the donor class is enough.
-- Expect a Xiaozhi status / default face.
-- Failures: black → RST/BL polarity, `CONFIG_LCD_ST7789_240X320` vs `_NO_IPS`, RST still on 45 by mistake.
-- Tune `INVERT_COLOR` / `MIRROR_*` / `SWAP_XY` until a known colour and text are upright. **Write the locked values into this spec when you know them** (question Q1).
+- **Pass 2026-08-20** on `desktop-robot/` (RST **39**). Landscape chat text is upright. Q1 flags are in §5.1 and §12.
+- Failures if it regresses: black → RST/BL polarity, `CONFIG_LCD_ST7789_240X320` vs `_NO_IPS`, RST still on 45 by mistake.
 
 ### T3 — Speaker
 
 - Wake word or boot prompt should be audible.
 - Silence + perfect I2S on a scope → amp `SD` not tied to `Vin`.
 - Too quiet is expected (~0.6–0.8 W at 3.3 V). Enclosure later; v0 only needs “heard across a desk”.
-- **Hold 2026-08-20:** first MAX98357A module had **no IC** (empty/fake board). Replacement not in hand. Do **not** swap to PAM8403 / analog amps (would change firmware). Until a real MAX98357A/B arrives, judge conversation by **LCD chat text + serial** (`>>` / `<<`), not by hearing TTS. T5 cloud path can proceed; T3 stays red until the new amp is wired (`SD`→`Vin`, speaker on `+`/`−` only).
+- **2026-08-20:** first MAX98357A had **no IC**. Replacement is in hand. Firmware is already `NoAudioCodecSimplex` (DIN 7, BCLK 15, LRC 16) — **do not change codec or pins.** Wire `SD` to that amp’s `Vin`, speaker on `+`/`−` only. T3 is green when TTS is heard across the desk. Do not swap in a PAM8403.
 
 ### T4 — Mic
 
@@ -413,14 +426,15 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 
 - Provision Wi-Fi (§4.1).
 - Wake → 6-digit code → add device on xiaozhi.me.
-- Hold a 20-second conversation. Log should show `emotion=` on replies. **Until T3 amp is replaced:** LCD `SetChatMessage` + serial `>>` / `<<` count as hearing the reply (spec T3 hold 2026-08-20).
+- Hold a 20-second conversation. Log should show `emotion=` on replies. **Until T3 is heard:** LCD `SetChatMessage` + serial `>>` / `<<` still count (T5 already passed that way).
 - If Wi-Fi is up but the screen is `cloud_off` / serial `-0x2700` to `api.tenclass.net`, that is **§4.4** (TLS hostname), not a bad hotspot. Re-apply the skip-CN patch, do not re-provision Wi-Fi.
-- **This is the first software milestone.** Face is still upstream default. Motors still unused.
+- **This is the first software milestone.** Face PNGs now follow `emotion` on this board. Motors still must not PWM until C1 + T0.
 
-### T6 — Battery ADC (**HOLD** — skip until pack is trusted)
+### T6 — Battery ADC (code ready, hardware not soldered)
 
-- Do not block Phase A/B/C on this.
-- Later: `AdcBatteryMonitor` on GPIO1. GPIO1 must not be LCD CS.
+- Do not block T7 on this.
+- Firmware: `AdcBatteryMonitor` on GPIO1 / ADC1_CH0, 100 kΩ / 100 kΩ. `BATTERY_MONITOR_ENABLE` and `BATTERY_LOW_MOTOR_LOCK` default **0**.
+- After soldering: full cell → GPIO1 ≈ 2.10 V. Then enable monitor, flash, then T6. Then lock motors at ~15% / ~3.50 V pack.
 
 ### T7 — Motors (Phase C — after landscape, **before** face art)
 
@@ -436,22 +450,24 @@ Antenna: if the module has U.FL, fit a 2.4 GHz antenna before T5. GSM-only anten
 ## 7. Development phases
 
 ```text
-Phase 0  Toolchain + donor flash          DONE 2026-08-20 (T5 on LCD/serial; T3 speaker HOLD)
-Phase A  desktop-robot/ folder + landscape LCD (SWAP_XY) + RST 39
-Phase C  Motor PWM + MCP + role prompt     ← next after landscape
-Phase B  Face PNGs                         ← after motors work (not blocking wheels)
-Phase D  Local web panel                   ← after C
+Phase 0  Toolchain + donor flash          DONE 2026-08-20 (T5 on LCD/serial)
+Phase A  desktop-robot/ + landscape Q1    DONE 2026-08-20 (RST 39, 320×240 invert)
+Phase C  Motor PWM + MCP + role prompt    CODE in firmware; T7 waits C1 + T0
+Phase B  Face PNGs                        v0 ON DESK (early); B3 liveliness + hide chat later
+Phase D  Local web panel                  after C
+Battery  AdcBatteryMonitor                CODE; flags off until divider soldered
+Speaker  MAX98357A T3                     replacement in hand; wire only
 ```
 
-**Use the donor only until `desktop-robot/` exists.** Donor has no TB6612 pins. Landscape + motors both need our `config.h`. Do not edit `bread-compact-wifi-lcd` in place.
+**Use the donor only until `desktop-robot/` exists.** Donor has no TB6612 pins. Do not edit `bread-compact-wifi-lcd` in place.
 
-Rule: A (folder + landscape) green on the desk before PWM. C1 fitted. Face (B) is **not** a gate for C.
+Rule: C1 fitted and T0 green before PWM. Face (B) is **not** a gate for C — and B v0 already shipped.
 
 ---
 
-## 8. Phase B — Face module (**deferred** until after Phase C)
+## 8. Phase B — Face module (**v0 on desk 2026-08-20**; B3 later)
 
-Keep this contract; **do not implement custom `RobotFaceDisplay` until wheels demo.** Until then, stock Xiaozhi LCD + chat text is enough. Cloud still sends `type: "llm"` `emotion` — ignore it for art, optional firmware fallback can still wiggle wheels (Phase C).
+Contract below is implemented on `desktop-robot/` as `DesktopRobotDisplay` + `robot_faces.cc` (PNG embed, not a second `EmoteDisplay`). Chat + status bar still visible (Q3/Q4). Do not wait for B3 before T7.
 
 ### 8.1 Contract (unchanged upstream) — face follows the conversation
 
@@ -492,15 +508,15 @@ Filenames **are** the protocol names:
 
 `neutral` `happy` `laughing` `funny` `sad` `angry` `crying` `loving` `embarrassed` `surprised` `shocked` `thinking` `winking` `cool` `relaxed` `delicious` `kissy` `confident` `sleepy` `silly` `confused`
 
-Canvas: **do not export final art until Q1.** After T2, lock invert / mirror / `SWAP_XY`, then generate at that pixel size (likely 320×240 landscape). Fill the active area; the glass only lights ~58×43 mm, so do not put important pupils in a fat bezel.
+Canvas: **Q1 locked** — generate 320×240 landscape. Fill the active area; the glass only lights ~58×43 mm, so do not put important pupils in a fat bezel.
 
-Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed. 16 MB flash can hold it if we store compressed PNG and decode one frame into PSRAM (N16R8 has 8 MB). v0 implementation choice (pick in Q2): either LVGL `.c` arrays or decode-from-flash. Do not ship 21 raw RGB565 copies plus firmware plus wake models if the linker complains — then compress.
+Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed — **does not fit** the app partition. **Q2 locked: embed PNG** and decode one frame (LVGL). Do not ship 21 raw RGB565 `.c` arrays. Slicer draws solid ellipses at canvas size so the tiny sprite sheet does not stay blurry.
 
 ### 8.4 Bring-up inside Phase B
 
-1. **B1** One test image (solid colour + a face doodle) via `SetEmotion("neutral")` from a BOOT long-press or a temporary `SetEmotion` in `InitializeDisplay`. Proves SPI + orientation.
-2. **B2** Map all 21; cycle them from serial or a stub. Confirm cloud `emotion=` hits the right file.
-3. **B3** Crossfade + idle bob + listening/speaking. If bob fights SPI bandwidth, drop bob first, keep crossfade.
+1. **B1** One test image via `SetEmotion("neutral")`. **Done** (neutral ovals on glass).
+2. **B2** Map all 21; cloud `emotion=` hits the right file. **Done** for v0 slicer art.
+3. **B3** Crossfade + idle bob + listening/speaking. **Not done.** If bob fights SPI bandwidth, drop bob first, keep crossfade.
 
 ### 8.5 Explicit non-goals for B
 
@@ -512,7 +528,9 @@ Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed. 16
 
 ## 9. Phase C — PWM + MCP (next after landscape)
 
-Implement after `desktop-robot/` flashes and the LCD is landscape (Q1 at least `SWAP_XY` tried). **Do not wait for Phase B face art.** C1 must be fitted. Official refs: [mcp-usage.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-usage.md) · [mcp-protocol.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-protocol.md) · [websocket.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/websocket.md).
+Implement after `desktop-robot/` flashes and the LCD is landscape (Q1 locked). **Do not wait for more face polish.** C1 must be fitted. Official refs: [mcp-usage.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-usage.md) · [mcp-protocol.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-protocol.md) · [websocket.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/websocket.md).
+
+Firmware `motor_driver` + MCP tools **are already in** `desktop-robot/`. T7 is the remaining gate.
 
 ### 9.0 Two product features, one motor HAL
 
@@ -685,15 +703,15 @@ On-device HTTP + WebSocket panel: 21 emotion buttons, drive pad, battery %. Same
 
 Reply with numbers. Skip any that are still unknown; they stay open items.
 
-**Q1. LCD geometry.** **In progress:** make **landscape** first (`DISPLAY_SWAP_XY true` likely). Then invert / mirror until chat text is upright. Write the four flags here when T2 on `desktop-robot/` is done. Blocks final face PNGs only — **does not block motors**.
+**Q1. LCD geometry.** **Locked 2026-08-20** on `desktop-robot/`: 320×240, `SWAP_XY true`, `MIRROR_X true`, `MIRROR_Y false`, `INVERT_COLOR true`. Face PNGs must stay pre-inverted.
 
-**Q2. Face storage.** **Locked (a) for first bring-up:** 21 LVGL C arrays / compiled-in images generated from your art. (b) littlefs later if flash is tight.
+**Q2. Face storage.** **Locked: embedded PNG** (21 named files). RGB565 `.c` arrays will not fit (~3.1 MB). littlefs later if flash is tight.
 
-**Q3. Status bar.** **Locked:** keep Xiaozhi’s top bar through voice + LCD bring-up. Hide it later **together with chat text**, when face art ships — not before. Face art is not imminent.
+**Q3. Status bar.** **Locked:** keep Xiaozhi’s top bar while we debug voice + motors. Hide it **together with chat text** in a later change — v0 PNGs are on screen now, but we have not treated the face as product-final.
 
-**Q4. Chat text on screen.** **Locked:** product = face + voice, no transcript. Keep Xiaozhi chat text (and fonts) for testing until face art. Then disable `SetChatMessage` in the same change as hiding the status bar.
+**Q4. Chat text on screen.** **Locked:** keep Xiaozhi chat text (and fonts) for testing. Disable `SetChatMessage` in the same change as hiding the status bar.
 
-**Q5. First wake word.** **Locked:** v0 = built-in **Hi ESP**. Custom **hello momo** after Phase A.
+**Q5. First wake word.** **Locked:** v0 = built-in **Hi ESP**. Custom **hello momo** after voice is solid (not a Phase A leftover).
 
 **Q6. Motor v0 duty / duration.** **Locked start:** duty **35%**. Hard cap **4000 ms** (demo). Gesture cap **1500 ms**. 90° spin first guess **800 ms** — replace with a stopwatch after T7 (§9.4).
 
@@ -703,22 +721,22 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 **Q9. Repos.** **Locked: two repos.** Documentation: [Timthn/Desktop_robot_documentation-](https://github.com/Timthn/Desktop_robot_documentation-). Firmware: **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)** (xiaozhi tree inside; no submodule). If an agent must push firmware, add GitHub user `Timthngan` as collaborator on `Desktop_AI_buddy`.
 
-**Q10. Face art source.** **Locked:** you send the design; we generate 21 PNGs + mapping **after Q1**. Parametric LVGL eyes = v1. Do not gen final assets against a guessed 240×320.
+**Q10. Face art source.** **Locked for v0:** sprite sheet → slicer → 21 PNGs after Q1. Parametric LVGL eyes = v1. A later designer pack can replace the PNGs without changing `SetEmotion` names.
 
 ---
 
 ## 13. Definition of done (v0)
 
-Motors can ship before custom faces.
+Motors can still ship without B3 liveliness or hiding chat.
 
-1. `desktop-robot` board builds; unique OTA type; RST **39**; LCD **landscape** (Q1 flags written).
-2. Wake → xiaozhi.me conversation on our pins (T3 speaker may still be HOLD).
-3. `self.robot.move` + `self.robot.stop`; 35% duty; ≤4 s; voice **stop** halts; queue for “turn then go”.
-4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence.
-5. Wheels dead at power-on. C1 fitted before first PWM.
-6. No API keys in git. Face PNGs **not** required for this list.
+1. `desktop-robot` board builds; unique OTA type; RST **39**; LCD **landscape** (Q1 flags written). **Done.**
+2. Wake → xiaozhi.me conversation on our pins (T3 may still be unwired). **T5 done.**
+3. `self.robot.move` + `self.robot.stop`; 35% duty; ≤4 s; voice **stop** halts; queue for “turn then go”. **Code done; T7 not run.**
+4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence. **Code done; not hardware-verified.**
+5. Wheels dead at power-on. C1 fitted before first PWM. **Not yet.**
+6. No API keys in git. v0 face PNGs **are** on the device; they are not a T7 gate.
 
-When motors are demo-safe, then Phase B faces. LAN panel = v0.1.
+LAN panel = v0.1.
 
 ---
 
@@ -739,12 +757,14 @@ Do not push “I started Phase A”. Push when the **human** has seen the gate:
 
 | Gate | Human saw | Then push |
 |---|---|---|
-| Phase 0 | Donor flash + serial + T5 (LCD/serial OK; speaker HOLD) | Done 2026-08-20 |
-| **Phase A** | `desktop-robot/` + RST 39 + **landscape** | Firmware + docs (Q1 flags) |
+| Phase 0 | Donor flash + serial + T5 (LCD/serial OK) | Done 2026-08-20 |
+| **Phase A** | `desktop-robot/` + RST 39 + **landscape** (Q1) | **This checkpoint** (firmware + docs) |
+| Face v0 | Cloud `emotion=` changes the PNG | **This checkpoint** (early; chat still on) |
 | **Phase C / T7** | Short moves + **stop**; 90° time measured | Both repos; update §9.4 numbers |
-| Phase B2 | Face files match `emotion=` | Later |
+| T3 | TTS heard across the desk | Docs tick only if no firmware change |
+| T6 | Divider soldered; GPIO1 ~2.10 V; percent sane | Flip `BATTERY_MONITOR_ENABLE`, flash |
 
-Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”.
+Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”. This checkpoint is Phase A + early B, not T7.
 
 ### 14.2 Copy the todo for another agent — then sync back before push
 

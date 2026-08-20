@@ -25,9 +25,17 @@ Desk voice companion on wheels. Fork Xiaozhi, official [xiaozhi.me](https://xiao
 
 ## Tonight vs later
 
-**T5 is done.** Next: copy donor → `desktop-robot/` (RST 39, 16 MB, motor GPIOs). Then **landscape** (`SWAP_XY`). Then **motors** (spec §9). **Do not build custom faces yet.** Do not edit the donor board folder.
+**T5 is done. Phase A is on the desk (Q1 locked).** Face v0 PNGs follow `emotion`. Motor MCP is in firmware.
 
-Donor LCD may already work — still create `desktop-robot/` before PWM. Motors are not on the donor pin table.
+**Next (hardware gates, not a new board folder):**
+
+1. Wire the replacement MAX98357A (`SD` → amp `Vin`). No codec/pin change.
+2. C1 on VM + T0 (wheels dead at idle) before any PWM.
+3. Human pastes `xiaozhi-role-prompt.md` on xiaozhi.me.
+4. T7: move + stop; measure 90°.
+5. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin.
+
+Do **not** recreate `desktop-robot/` or edit the donor folder. Do **not** hide chat/status yet (Q3/Q4). Do **not** PWM until C1 + T0.
 
 ## Do not
 
@@ -35,9 +43,9 @@ Donor LCD may already work — still create `desktop-robot/` before PWM. Motors 
 - Hardcode Wi-Fi or API keys (Wi-Fi = phone **2.4 GHz hotspot** via `http://192.168.4.1`; keys live on xiaozhi.me)
 - Forget spec **§4.4**: `managed_components/` is gitignored — re-apply `patches/esp-ml307-skip-hostname.patch` after every `78/esp-ml307` fetch, or OTA dies with `-0x2700`
 - Rewrite Application / voice WebSocket / ESP-SR
-- Generate final 21 face PNGs until spec Q1 (LCD invert/SWAP_XY) is locked
-- Battery ADC (hold); PWM only after `desktop-robot/` + C1 + T0 (no twitch). Face art after motors.
-- Hide status bar or chat text until face art ships (Q3/Q4)
+- Generate a second face pack unless replacing the existing 21 names
+- Battery ADC enable on floating GPIO1; PWM only after C1 + T0 (no twitch)
+- Hide status bar or chat text until we drop them together (Q3/Q4)
 
 ## Git (spec §14)
 
@@ -46,6 +54,6 @@ Donor LCD may already work — still create `desktop-robot/` before PWM. Motors 
 
 ## Locked (do not reopen)
 
-English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until face art; emotion JSON from cloud drives the face; emotion→motion fallback on, **stop always wins**; two repos as above. Official `api.tenclass.net` TLS hostname skip: spec **§4.4** (re-apply after `managed_components` refresh).
+English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until we hide them with a product-final face; emotion JSON from cloud drives the face; emotion→motion fallback on, **stop always wins**; two repos as above. Official `api.tenclass.net` TLS hostname skip: spec **§4.4** (re-apply after `managed_components` refresh). Q1 invert is on — do not disable it to fix eye colour.
 
-Start by: (1) confirm xiaozhi tree, (2) create `desktop-robot/` if missing, (3) landscape SWAP_XY, (4) motors per spec §9. Wait for human T0/C1 before PWM.
+Start by reading `agent.todo.md`. Wait for human T0/C1 before PWM. Speaker: wiring only.

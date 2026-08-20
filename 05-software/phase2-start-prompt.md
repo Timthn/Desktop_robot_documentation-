@@ -18,18 +18,19 @@ You are starting a new session. Read GitHub. Do not use memory from other chats.
 
 If docs and this chat disagree, **docs win**. Pull/clone docs if they are not in the workspace.
 
-## What “Phase 2” means here
+## What “now” means (after the 2026-08-20 checkpoint)
 
-Phase 0 / T5 voice is **done** (English chat on LCD/serial; speaker T3 HOLD — MAX98357A empty IC).
+Phase 0 / T5 voice is **done**. Phase A (`desktop-robot/`, RST 39, Q1 landscape) is **on the desk**. Face v0 PNGs follow cloud `emotion`. Motor MCP is **in firmware**.
 
 Do this order:
 
-1. **Phase A:** copy `main/boards/bread-compact-wifi-lcd` → `desktop-robot/` (firmware GPIO table, **not a new PCB**; hardware already wired). RST **GPIO39**, type `desktop-robot`, 16 MB flash, motor pins from pin-config. Do **not** edit the donor folder.
-2. **Landscape LCD:** `DISPLAY_SWAP_XY true`, then invert/mirror until text is upright. Human confirms → write Q1 into the spec.
-3. **Phase C motors:** `motor_driver` + MCP `self.robot.move` and `self.robot.stop` only. Spec §9. Duty 35%. Command max 4000 ms, gesture max 1500 ms. Queue max 3; `sequence` string e.g. `spin_left:800,forward:1500`. LLM never gets raw PWM. Stop / new listen / `self.robot.stop` immediately PWM 0 + STBY low.
-4. **Do not** implement custom face PNGs / `RobotFaceDisplay` in this session. Keep stock display + chat + status bar.
+1. **T3:** human wires MAX98357A (`SD`→amp `Vin`). No firmware change.
+2. **T0 + C1:** wheels dead at idle; 1000 µF on VM. Then T7.
+3. **Phase C hardware:** human pastes `xiaozhi-role-prompt.md`; time a 90° spin; write ms into spec §9.4 + firmware constants.
+4. **T6:** after the battery divider is soldered, `BATTERY_MONITOR_ENABLE 1`. Do not enable on floating GPIO1.
+5. **Do not** hide chat/status (Q3/Q4) or start Phase D.
 
-Need C1 fitted and T0 (wheels dead at idle) before first PWM. Human watches the desk.
+Need C1 fitted and T0 before first PWM. Human watches the desk.
 
 ## Do not
 

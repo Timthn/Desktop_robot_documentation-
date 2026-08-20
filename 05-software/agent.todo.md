@@ -2,7 +2,7 @@
 
 Source of truth: [software-spec-v0.md](software-spec-v0.md). Bring-up: [developer.todo.md](developer.todo.md). Work in **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)**.
 
-**T5 passed 2026-08-20.** Next order: **`desktop-robot/` → landscape LCD → motors.** Face PNGs wait. `desktop-robot/` is a GPIO table, not a new PCB.
+**Checkpoint 2026-08-20.** Phase A is on the desk. Face v0 shipped early. Motor/battery **code** is in; PWM and ADC enable wait on hardware. Next firmware work is flag flips after T3/T6/T7, not a new board folder.
 
 Working copy OK; **sync ticks back here before push.** Git: spec §14.
 
@@ -10,37 +10,57 @@ Working copy OK; **sync ticks back here before push.** Git: spec §14.
 
 - PlatformIO; `USE_EMOTE_MESSAGE_STYLE`; `assets.bin` as the face; edit `bread-compact-wifi-lcd` in place
 - Hardcode Wi-Fi / API keys; rewrite Application / voice WebSocket / ESP-SR
-- Generate 21 face PNGs (Q1 + Phase B later)
-- Battery ADC (hold)
+- Change `desktop-robot` pins to match different hardware (new variant instead)
+- Turn off `DISPLAY_INVERT_COLOR` to “fix” face colours (PNGs are pre-inverted for the panel)
+- Enable `BATTERY_MONITOR_ENABLE` on a floating GPIO1
 - PWM before C1 and non-twitch idle (T0)
 - Second MCP for “emotion drive” — one `self.robot.move` + `self.robot.stop` only (spec §9.0)
-- Hide status bar / chat text until face art (Q3/Q4)
+- Hide status bar / chat text until we drop them together (Q3/Q4)
 - Expose raw PWM 0–255 to the LLM
+- Swap MAX98357A for a PAM8403 (would need a different codec)
 
 ## Phase 0 — done
 
-Donor flash + T5 (LCD/serial). T3 speaker HOLD. Re-apply spec **§4.4** TLS patch after `esp-ml307` refresh.
+Donor flash + T5 (LCD/serial). Re-apply spec **§4.4** TLS patch after `esp-ml307` refresh.
 
-## Phase A — board folder + landscape (**now**)
+## Phase A — board folder + landscape — **done on desk**
 
-- [ ] Copy `bread-compact-wifi-lcd` → `desktop-robot/`
-- [ ] RST **39**, type `desktop-robot`, flash **16 MB**, motor pins §5.1
-- [ ] Kconfig + CMake `BOARD_TYPE_DESKTOP_ROBOT`
-- [ ] Landscape: `DISPLAY_SWAP_XY true` (then invert/mirror). Human confirms text upright → write **Q1** into spec
-- [ ] Keep stock display + chat + status bar (no RobotFaceDisplay yet)
+- [x] Copy `bread-compact-wifi-lcd` → `desktop-robot/`
+- [x] RST **39**, type `desktop-robot`, flash **16 MB**, motor pins §5.1
+- [x] Kconfig + CMake `BOARD_TYPE_DESKTOP_ROBOT`
+- [x] Landscape Q1: `SWAP_XY true`, `MIRROR_X true`, `MIRROR_Y false`, `INVERT_COLOR true`, 320×240
+- [x] Keep chat + status bar (Q3/Q4)
 
-## Phase C — motors (**after landscape**, before face)
+## Phase C — motors — **code done, T7 not run**
 
-- [ ] `motor_driver`: Move/Queue/Stop; duty **35%**; command cap **4000 ms**; gesture cap **1500 ms**; STBY only while moving
-- [ ] Queue max 3 steps; `sequence` string `spin_left:800,forward:1500`
-- [ ] MCP `self.robot.move` + `self.robot.stop` (descriptions include §9.4 times)
-- [ ] Emotion fallback table §9.5; flag to disable; Stop / listen wins
+- [x] `motor_driver`: Move/Queue/Stop; duty **35%**; command cap **4000 ms**; gesture cap **1500 ms**; STBY only while moving
+- [x] Queue max 3 steps; `sequence` string `spin_left:800,forward:1500`
+- [x] MCP `self.robot.move` + `self.robot.stop` (descriptions include §9.4 times)
+- [x] Emotion fallback table §9.5; flag to disable; Stop / listen still wins
 - [ ] Human pastes §9.6 prompt on xiaozhi.me
 - [ ] T7: measure real 90° ms → update spec §9.4 + firmware constants
+- [ ] Low-battery `Move()` lock: `BATTERY_LOW_MOTOR_LOCK` after T6
 
-## Phase B — face (**later**)
+## Phase B — face — **v0 on desk; liveliness later**
 
-- [ ] `RobotFaceDisplay` after wheels demo. Placeholders until Q1 locked.
+- [x] 21 PNGs in `main/assets/faces/`, slicer `scripts/slice_desktop_robot_faces.py`
+- [x] `DesktopRobotDisplay::SetEmotion` → `InstallDesktopRobotFaces()`; aliases `smile→happy`, `idle→neutral`
+- [x] ST7789 invert: firmware PNGs pre-inverted; `_preview_on_glass.png` is the on-glass look
+- [x] Embed PNG (not RGB565 `.c` arrays — ~3.1 MB would blow the app partition)
+- [ ] Hide status bar + `SetChatMessage` together (Q3/Q4) when we treat the face as product-final
+- [ ] B3 crossfade + idle bob (spec §1 cheap liveliness)
+
+## Battery — **code in, flags off**
+
+- [x] `AdcBatteryMonitor` on ADC1_CH0 / GPIO1, 100 kΩ / 100 kΩ
+- [x] `GetBatteryLevel` + `MotorDriver::SetMotionAllowed` + sleepy on falling edge (behind `BATTERY_LOW_MOTOR_LOCK`)
+- [ ] Human solders divider; measure GPIO1 ≈ 2.10 V at 4.2 V pack
+- [ ] `BATTERY_MONITOR_ENABLE 1` then flash
+- [ ] T6 then `BATTERY_LOW_MOTOR_LOCK 1`
+
+## Speaker T3 — **no firmware change**
+
+Replacement MAX98357A in hand. Pins already `NoAudioCodecSimplex` 7/15/16. Wire `SD` to that board’s `Vin`. Pass = heard across the desk.
 
 ## Phase D — later
 
