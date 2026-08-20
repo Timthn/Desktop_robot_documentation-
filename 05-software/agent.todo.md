@@ -2,7 +2,7 @@
 
 Source of truth: [software-spec-v0.md](software-spec-v0.md). Bring-up: [developer.todo.md](developer.todo.md). Work in **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)**.
 
-**Checkpoint 2026-08-20.** Phase A is on the desk. Face v0 shipped early. Motor/battery **code** is in; PWM and ADC enable wait on hardware. Next firmware work is flag flips after T3/T6/T7, not a new board folder.
+**Checkpoint 2026-08-20 evening.** Phase A is on the desk. T3 speaker **pass**. Face v0 shipped early. Motor/battery **code** is in; PWM and ADC enable wait on hardware. MCP has `move` / `stop` / `standby`. Next is C1 + T0 + paste role prompt + T7 — not a new board folder.
 
 Working copy OK; **sync ticks back here before push.** Git: spec §14.
 
@@ -14,7 +14,7 @@ Working copy OK; **sync ticks back here before push.** Git: spec §14.
 - Turn off `DISPLAY_INVERT_COLOR` to “fix” face colours (PNGs are pre-inverted for the panel)
 - Enable `BATTERY_MONITOR_ENABLE` on a floating GPIO1
 - PWM before C1 and non-twitch idle (T0)
-- Second MCP for “emotion drive” — one `self.robot.move` + `self.robot.stop` only (spec §9.0)
+- Face MCP (`self.robot.emote` etc.) — wheels use `self.robot.move` + `stop`; session exit is `self.robot.standby` (spec §9.0). Face stays on WebSocket `type: llm`.
 - Hide status bar / chat text until we drop them together (Q3/Q4)
 - Expose raw PWM 0–255 to the LLM
 - Swap MAX98357A for a PAM8403 (would need a different codec)
@@ -36,8 +36,9 @@ Donor flash + T5 (LCD/serial). Re-apply spec **§4.4** TLS patch after `esp-ml30
 - [x] `motor_driver`: Move/Queue/Stop; duty **35%**; command cap **4000 ms**; gesture cap **1500 ms**; STBY only while moving
 - [x] Queue max 3 steps; `sequence` string `spin_left:800,forward:1500`
 - [x] MCP `self.robot.move` + `self.robot.stop` (descriptions include §9.4 times)
+- [x] MCP `self.robot.standby` — stop wheels, close audio channel, return to wake-word idle
 - [x] Emotion fallback table §9.5; flag to disable; Stop / listen still wins
-- [ ] Human pastes §9.6 prompt on xiaozhi.me
+- [ ] Human pastes updated §9.6 prompt on xiaozhi.me (includes standby)
 - [ ] T7: measure real 90° ms → update spec §9.4 + firmware constants
 - [ ] Low-battery `Move()` lock: `BATTERY_LOW_MOTOR_LOCK` after T6
 
@@ -58,9 +59,9 @@ Donor flash + T5 (LCD/serial). Re-apply spec **§4.4** TLS patch after `esp-ml30
 - [ ] `BATTERY_MONITOR_ENABLE 1` then flash
 - [ ] T6 then `BATTERY_LOW_MOTOR_LOCK 1`
 
-## Speaker T3 — **no firmware change**
+## Speaker T3 — **done 2026-08-20 evening**
 
-Replacement MAX98357A in hand. Pins already `NoAudioCodecSimplex` 7/15/16. Wire `SD` to that board’s `Vin`. Pass = heard across the desk.
+TTS heard. Pins stay `NoAudioCodecSimplex` 7/15/16. Too quiet: tie amp `GAIN` to GND (12 dB), still no codec change.
 
 ## Phase D — later
 

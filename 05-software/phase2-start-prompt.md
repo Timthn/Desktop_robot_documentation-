@@ -18,15 +18,15 @@ You are starting a new session. Read GitHub. Do not use memory from other chats.
 
 If docs and this chat disagree, **docs win**. Pull/clone docs if they are not in the workspace.
 
-## What “now” means (after the 2026-08-20 checkpoint)
+## What “now” means (after the 2026-08-20 evening checkpoint)
 
-Phase 0 / T5 voice is **done**. Phase A (`desktop-robot/`, RST 39, Q1 landscape) is **on the desk**. Face v0 PNGs follow cloud `emotion`. Motor MCP is **in firmware**.
+Phase 0 / T5 voice is **done**. **T3 speaker pass.** Phase A (`desktop-robot/`, RST 39, Q1 landscape) is **on the desk**. Face v0 PNGs follow cloud `emotion`. Motor MCP is **in firmware**. Session exit is MCP `self.robot.standby` (plus BOOT).
 
 Do this order:
 
-1. **T3:** human wires MAX98357A (`SD`→amp `Vin`). No firmware change.
+1. **Human:** paste updated `xiaozhi-role-prompt.md` on xiaozhi.me (includes standby). Without a re-paste the model will not call the new tool.
 2. **T0 + C1:** wheels dead at idle; 1000 µF on VM. Then T7.
-3. **Phase C hardware:** human pastes `xiaozhi-role-prompt.md`; time a 90° spin; write ms into spec §9.4 + firmware constants.
+3. **Phase C hardware:** time a 90° spin; write ms into spec §9.4 + firmware constants.
 4. **T6:** after the battery divider is soldered, `BATTERY_MONITOR_ENABLE 1`. Do not enable on floating GPIO1.
 5. **Do not** hide chat/status (Q3/Q4) or start Phase D.
 
@@ -35,7 +35,7 @@ Need C1 fitted and T0 before first PWM. Human watches the desk.
 ## Do not
 
 - PlatformIO; `USE_EMOTE_MESSAGE_STYLE`; `assets.bin` as the face
-- Second MCP for emotion (`self.robot.emote` etc.) — face uses WebSocket `type: llm`; wheels use one `move` + `style=command|gesture`
+- Face MCP (`self.robot.emote` etc.) — face uses WebSocket `type: llm`; wheels use one `move` + `style=command|gesture`; session exit is `self.robot.standby`
 - Hardcode Wi-Fi / API keys
 - Rewrite Application / voice WebSocket / ESP-SR
 - Forget spec **§4.4**: re-apply `patches/esp-ml307-skip-hostname.patch` after `78/esp-ml307` fetch (`managed_components/` is gitignored)

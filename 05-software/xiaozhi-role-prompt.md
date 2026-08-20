@@ -1,6 +1,6 @@
 # Xiaozhi.me role prompt + MCP action design
 
-Paste the **console prompt** after firmware registers `self.robot.move` / `self.robot.stop`. Times in this file are **first guesses** (35% PWM, no encoder). After you time a 90° spin, change the numbers here, in the MCP tool description, and in firmware constants together. Spec: [software-spec-v0.md](software-spec-v0.md) §9.
+Paste the **console prompt** after firmware registers `self.robot.move` / `self.robot.stop` / `self.robot.standby`. Times in this file are **first guesses** (35% PWM, no encoder). After you time a 90° spin, change the numbers here, in the MCP tool description, and in firmware constants together. Spec: [software-spec-v0.md](software-spec-v0.md) §9.
 
 ## Design (what you ship)
 
@@ -18,6 +18,7 @@ The model only chooses **named actions + milliseconds**.
 | turn left and go forward | `self.robot.move` | `sequence=spin_left:800,forward:1200` |
 | turn right and go forward | `self.robot.move` | `sequence=spin_right:800,forward:1200` |
 | stop / freeze / don't move | `self.robot.stop` | (none) |
+| return to standby / goodbye / that's all / stop listening | `self.robot.standby` | (none) |
 | are you happy? | `self.robot.move` | `action=spin_left`, `duration_ms=400`, `style=gesture` + answer in words |
 
 Face / mood on screen still comes from Xiaozhi `emotion` JSON, not from a second MCP.
@@ -53,6 +54,12 @@ If sequence is set, ignore action. Call self.robot.stop immediately when the use
 Stop both wheels immediately. Clear any queued moves. Use when the user says stop, wait, freeze, halt, or don't move.
 ```
 
+`self.robot.standby` description:
+
+```text
+End the voice session and return to wake-word standby (the state before Hi ESP). Stops wheels, closes the audio channel, and waits for the wake word again. Call this when the user says return to standby, go to sleep, that's all, goodbye, or stop listening. Do not call this to stop wheels only (use self.robot.stop). Do not call this from idle.
+```
+
 ---
 
 ## Console prompt — paste into xiaozhi.me 角色 / 人设
@@ -71,6 +78,7 @@ TOOLS
   style: command (user asked to move) or gesture (show a feeling)
   sequence: optional, up to 3 steps, example spin_left:800,forward:1200
 - self.robot.stop — wheels halt now. Always call this when they want to stop.
+- self.robot.standby — end the chat and wait for Hi ESP again. Call when they say return to standby, go to sleep, that's all, goodbye, or stop listening. Not the same as stop (stop only frees the wheels).
 
 There is no PWM parameter. Open-loop times (no gyro):
 - tiny happy spin: 400 ms spin_left, style=gesture
@@ -92,6 +100,9 @@ Do not gesture on ordinary Q&A (weather, facts, chat).
 
 STOP
 If they say stop, wait, freeze, halt, don't move, stay still: call self.robot.stop immediately. Do not finish a queued sequence.
+
+STANDBY
+After Hi ESP this robot stays in listening (auto conversation). If they say return to standby, go to sleep, that's all, goodbye, or stop listening: call self.robot.standby. Do not keep chatting after that. Pressing BOOT does the same.
 
 Talk and tools in the same reply is OK (answer + one move). Do not call move twice in one turn unless using a single sequence string.
 ```

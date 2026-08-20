@@ -13,7 +13,7 @@ Firmware lives in a **separate repo**: [Timthn/Desktop_AI_buddy](https://github.
 | [Developer todo](05-software/developer.todo.md) | Bring-up checklist — `[agent]` / `[you]` / `[both]` per step |
 | [Agent todo](05-software/agent.todo.md) | Firmware coding order in the xiaozhi fork (stop at hardware gates) |
 | [Xiaozhi role prompt](05-software/xiaozhi-role-prompt.md) | Paste into xiaozhi.me before T7 |
-| [Phase 2 start prompt](05-software/phase2-start-prompt.md) | New firmware chat: T3 / C1 / T7, not a new board folder |
+| [Phase 2 start prompt](05-software/phase2-start-prompt.md) | New firmware chat: C1 / T7 / standby paste, not a new board folder |
 | [Cold-start prompt](05-software/cold-start-prompt.md) | Paste into a new firmware-folder chat |
 | [Pin config](03-hardware/hardware_doc/pin-config.md) | GPIO map and wiring rules |
 | [Hardware spec](03-hardware/hardware_doc/hardware-spec.md) | Parts and electrical limits |

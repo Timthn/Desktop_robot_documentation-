@@ -25,15 +25,14 @@ Desk voice companion on wheels. Fork Xiaozhi, official [xiaozhi.me](https://xiao
 
 ## Tonight vs later
 
-**T5 is done. Phase A is on the desk (Q1 locked).** Face v0 PNGs follow `emotion`. Motor MCP is in firmware.
+**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked).** Face v0 PNGs follow `emotion`. Motor MCP is in firmware (`move` / `stop` / `standby`).
 
 **Next (hardware gates, not a new board folder):**
 
-1. Wire the replacement MAX98357A (`SD` → amp `Vin`). No codec/pin change.
+1. Human pastes updated `xiaozhi-role-prompt.md` on xiaozhi.me (includes standby).
 2. C1 on VM + T0 (wheels dead at idle) before any PWM.
-3. Human pastes `xiaozhi-role-prompt.md` on xiaozhi.me.
-4. T7: move + stop; measure 90°.
-5. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin.
+3. T7: move + stop; measure 90°.
+4. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin.
 
 Do **not** recreate `desktop-robot/` or edit the donor folder. Do **not** hide chat/status yet (Q3/Q4). Do **not** PWM until C1 + T0.
 

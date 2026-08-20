@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **v0 bring-up** — Phase A on the desk; face v0 shipped early; motors/battery/speaker wait on hardware |
+| Status | **v0 bring-up** — Phase A on the desk; T3 speaker pass; face v0 shipped early; motors/battery wait on hardware |
 | Date | 2026-08-20 (checkpoint evening) |
 | Product | Desk voice companion on wheels |
 | Firmware base | Fork [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) |
@@ -13,9 +13,9 @@ This file is the **software** source of truth. If it disagrees with the PRD on t
 
 **Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face. PWM still needs C1 and a non-twitch idle (T0).
 
-**What actually happened the same day:** A landed (Q1 locked). Face PNGs were generated and flashed **before** T7 (human asked to see eyes). Motor MCP is in firmware but must not PWM until C1 + T0. Battery module and a real MAX98357A arrived; ADC stays disabled until the divider is soldered; speaker needs wiring only (no codec change).
+**What actually happened the same day:** A landed (Q1 locked). Face PNGs were generated and flashed **before** T7 (human asked to see eyes). Motor MCP is in firmware but must not PWM until C1 + T0. Battery module arrived; ADC stays disabled until the divider is soldered. Replacement MAX98357A wired; **T3 pass** (TTS heard). `self.robot.standby` ends listening and returns to wake-word idle.
 
-**Next on the bench:** T3 (hear TTS) → C1 + T0 → paste §9.6 → T7. Then T6 after the battery divider is on GPIO1.
+**Next on the bench:** paste updated §9.6 (includes standby) → C1 + T0 → T7. Then T6 after the battery divider is on GPIO1.
 
 ---
 
@@ -415,7 +415,7 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 - Wake word or boot prompt should be audible.
 - Silence + perfect I2S on a scope → amp `SD` not tied to `Vin`.
 - Too quiet is expected (~0.6–0.8 W at 3.3 V). Enclosure later; v0 only needs “heard across a desk”.
-- **2026-08-20:** first MAX98357A had **no IC**. Replacement is in hand. Firmware is already `NoAudioCodecSimplex` (DIN 7, BCLK 15, LRC 16) — **do not change codec or pins.** Wire `SD` to that amp’s `Vin`, speaker on `+`/`−` only. T3 is green when TTS is heard across the desk. Do not swap in a PAM8403.
+- **2026-08-20 evening:** replacement MAX98357A wired (`SD`→amp `Vin`). **T3 pass** — TTS heard across the desk. Firmware still `NoAudioCodecSimplex` (DIN 7, BCLK 15, LRC 16). Too quiet: tie `GAIN` to GND (12 dB), still no code change.
 
 ### T4 — Mic
 
@@ -426,7 +426,7 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 
 - Provision Wi-Fi (§4.1).
 - Wake → 6-digit code → add device on xiaozhi.me.
-- Hold a 20-second conversation. Log should show `emotion=` on replies. **Until T3 is heard:** LCD `SetChatMessage` + serial `>>` / `<<` still count (T5 already passed that way).
+- Hold a 20-second conversation. Log should show `emotion=` on replies. T3 is now heard; LCD + serial still useful for ASR debug.
 - If Wi-Fi is up but the screen is `cloud_off` / serial `-0x2700` to `api.tenclass.net`, that is **§4.4** (TLS hostname), not a bad hotspot. Re-apply the skip-CN patch, do not re-provision Wi-Fi.
 - **This is the first software milestone.** Face PNGs now follow `emotion` on this board. Motors still must not PWM until C1 + T0.
 
@@ -456,7 +456,7 @@ Phase C  Motor PWM + MCP + role prompt    CODE in firmware; T7 waits C1 + T0
 Phase B  Face PNGs                        v0 ON DESK (early); B3 liveliness + hide chat later
 Phase D  Local web panel                  after C
 Battery  AdcBatteryMonitor                CODE; flags off until divider soldered
-Speaker  MAX98357A T3                     replacement in hand; wire only
+Speaker  MAX98357A T3                     DONE 2026-08-20 (TTS heard)
 ```
 
 **Use the donor only until `desktop-robot/` exists.** Donor has no TB6612 pins. Do not edit `bread-compact-wifi-lcd` in place.
@@ -538,8 +538,9 @@ Firmware `motor_driver` + MCP tools **are already in** `desktop-robot/`. T7 is t
 |---|---|---|---|
 | **A. Voice drive** | “go forward”, “turn left 90 then go forward”, “stop” | LLM picks `action` + duration from the table in the **tool description**; firmware clamps | MCP `self.robot.move` / `self.robot.stop` |
 | **B. Body language** | “are you happy?” → short spin while talking | LLM *should* call the **same** `move` with `style=gesture`; if it forgets, firmware `SetEmotion` fallback | Face = WebSocket `type: llm` **not MCP**; wheels = MCP or fallback |
+| **C. End session** | “return to standby”, “goodbye”, “that's all” | LLM calls `self.robot.standby`; firmware stops wheels and closes the audio channel (same as BOOT in listening) | MCP `self.robot.standby` — **not** an emotion tool |
 
-Do **not** register a second MCP like `self.robot.emote`. Xiaozhi already has two buses on one WebSocket:
+Do **not** register a face MCP like `self.robot.emote`. Xiaozhi already has two buses on one WebSocket:
 
 ```text
 type: "stt"     user transcript
@@ -605,9 +606,9 @@ Kinematics (differential, no encoder / no IMU — **open loop**):
 - Charge: if we cannot detect Type-C, document “switch off to charge”; do not spin on a tiny USB-only rail if VM sags — human watches first tests.
 - Duty **35%** starting point (Q6). Raise only after a desk test that does not walk off the table.
 
-### 9.2 MCP tools (exactly two)
+### 9.2 MCP tools (three: move, stop, standby)
 
-Register in `desktop_robot_board.cc` `InitializeTools()`. Built-in `self.get_device_status` / volume / brightness stay.
+Register in `desktop_robot_board.cc` `InitializeTools()`. Built-in `self.get_device_status` / volume / brightness stay. Do **not** add a fourth tool for emotion.
 
 ```text
 self.robot.move
@@ -622,9 +623,14 @@ self.robot.move
 self.robot.stop
   description: Stop wheels immediately. User said stop / wait / freeze / don't move.
   properties: (none)
+
+self.robot.standby
+  description: End the voice session. Return to wake-word idle (before Hi ESP).
+               Stops wheels and closes the audio channel. Same effect as BOOT while listening.
+  properties: (none)
 ```
 
-`sequence` is how “turn left 90 and go forward” works in **one** call (LLM is bad at two ordered `tools/call` without a queue). Firmware also **queues** a second `move` if it arrives before the first finishes (max 3). `stop` dumps the queue.
+`sequence` is how “turn left 90 and go forward” works in **one** call (LLM is bad at two ordered `tools/call` without a queue). Firmware also **queues** a second `move` if it arrives before the first finishes (max 3). `stop` dumps the queue. `standby` dumps the queue **and** leaves listening so the box is not stuck in auto-conversation. After TTS, default mode is `auto` (listen again); standby is how the user exits that loop by voice. Guard: do not `ToggleChatState` from `idle` (that would start listening). From `listening`, `ToggleChatState` closes the channel. BOOT still works without the model.
 
 ### 9.3 Why not two MCP tools
 
@@ -670,7 +676,7 @@ Disable with a `config.h` flag if it gets noisy. Stop / listen still wins. Face 
 
 ### 9.6 Role prompt (paste on xiaozhi.me when tools exist)
 
-Full paste text + MCP `AddTool` description: [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md). English, console only (not a secret). Update times there when T7 is measured.
+Full paste text + MCP `AddTool` description: [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md). English, console only (not a secret). Includes `self.robot.standby` (return to wake-word idle). **Re-paste after firmware adds a tool** — the console prompt is what makes the model call it. Update times there when T7 is measured.
 
 ### 9.7 Wiring note
 
@@ -715,7 +721,7 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 **Q6. Motor v0 duty / duration.** **Locked start:** duty **35%**. Hard cap **4000 ms** (demo). Gesture cap **1500 ms**. 90° spin first guess **800 ms** — replace with a stopwatch after T7 (§9.4).
 
-**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a second MCP. Face stays on WebSocket `type: llm`. Stop always wins.
+**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a face MCP. Face stays on WebSocket `type: llm`. Stop always wins. Session exit is a **third** tool `self.robot.standby` (not emotion).
 
 **Q8. RGB LED pin.** **Locked as “onboard, headers empty”.** You did not miss a wire. GPIO38 and GPIO48 on the pin header stay unused. The WS2812 is already on the DevKit; firmware drives 48 (v1.0) or 38 (v1.1). Do not treat empty 38/48 as a soldering error. If the square LED never lights after T1, only then swap the macro. Some clones have no RGB — then skip.
 
@@ -730,8 +736,8 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 Motors can still ship without B3 liveliness or hiding chat.
 
 1. `desktop-robot` board builds; unique OTA type; RST **39**; LCD **landscape** (Q1 flags written). **Done.**
-2. Wake → xiaozhi.me conversation on our pins (T3 may still be unwired). **T5 done.**
-3. `self.robot.move` + `self.robot.stop`; 35% duty; ≤4 s; voice **stop** halts; queue for “turn then go”. **Code done; T7 not run.**
+2. Wake → xiaozhi.me conversation on our pins. **T5 done. T3 done (speaker heard).**
+3. `self.robot.move` + `self.robot.stop` + `self.robot.standby`; 35% duty; ≤4 s; voice **stop** halts wheels; voice standby returns to wake-word idle. **Code done; T7 not run.**
 4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence. **Code done; not hardware-verified.**
 5. Wheels dead at power-on. C1 fitted before first PWM. **Not yet.**
 6. No API keys in git. v0 face PNGs **are** on the device; they are not a T7 gate.
@@ -761,7 +767,7 @@ Do not push “I started Phase A”. Push when the **human** has seen the gate:
 | **Phase A** | `desktop-robot/` + RST 39 + **landscape** (Q1) | **This checkpoint** (firmware + docs) |
 | Face v0 | Cloud `emotion=` changes the PNG | **This checkpoint** (early; chat still on) |
 | **Phase C / T7** | Short moves + **stop**; 90° time measured | Both repos; update §9.4 numbers |
-| T3 | TTS heard across the desk | Docs tick only if no firmware change |
+| T3 | TTS heard across the desk | **Done 2026-08-20 evening** |
 | T6 | Divider soldered; GPIO1 ~2.10 V; percent sane | Flip `BATTERY_MONITOR_ENABLE`, flash |
 
 Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”. This checkpoint is Phase A + early B, not T7.
