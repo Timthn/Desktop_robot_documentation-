@@ -11,7 +11,7 @@
 
 This file is the **software** source of truth. If it disagrees with the PRD on the face renderer, this spec wins for v0 (PNG mapping + cheap motion). Hardware pins still follow `pin-config.md`; if this file and the SVG disagree, the SVG wins.
 
-Do not start PWM / MCP until Phase A (stock Xiaozhi voice) and Phase B (face) both work on the desk.
+**Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face later. Do not wait for face art before wheels. PWM still needs C1 and a non-twitch idle (T0). Speaker T3 remains HOLD (MAX98357A).
 
 ---
 
@@ -26,7 +26,7 @@ Do not start PWM / MCP until Phase A (stock Xiaozhi voice) and Phase B (face) bo
 - Unique board type / OTA channel.
 - `USE_EMOTE_MESSAGE_STYLE` **off**. Do not use [xiaozhi-assets-generator](https://github.com/78/xiaozhi-assets-generator) / `assets.bin` for the face. (See §1.1.)
 - **Battery hardware is on hold.** Phase A runs from **USB only**. Do not wire `AdcBatteryMonitor` / low-battery `Move()` lock until the pack is trustworthy. If a rocker is already in circuit and fights the USB 5V pin, still flash with the switch **off**; otherwise ignore the battery sentence.
-- LCD RST is **GPIO39**, never GPIO45. Matches [pin-config.md](../03-hardware/hardware_doc/pin-config.md) (donor board uses 45 — we must change it).
+- LCD RST is **GPIO39**, never GPIO45. Matches [pin-config.md](../03-hardware/hardware_doc/pin-config.md) (donor board uses 45 — we must change it). This unit’s donor LCD happened to image on RST 45 (2026-08-20); **still copy to `desktop-robot/`** before motors / landscape — do not keep developing on the donor folder.
 - **Chat text and status bar stay through bring-up.** Product is still face + voice (no transcript). Keep Xiaozhi `SetChatMessage` **and** the top status bar until face art ships. Then hide both together so the PNG is not covered. Do not ship a scrolling transcript.
 - **Speak English.** Firmware UI language **en-US**, wake **Hi ESP**, xiaozhi.me conversation language **English**. Role prompt in English.
 - **RGB LED is onboard**, not a jumper. GPIO38 and GPIO48 on the header stay **empty**. Firmware `BUILTIN_LED_GPIO` is 48 (DevKitC-1 v1.0) or 38 (v1.1). Empty headers are correct; do not solder a second LED there.
@@ -41,7 +41,7 @@ v0 therefore ships **21 full-screen bitmaps + a thin liveliness layer**, not a p
 
 Art path (locked 2026-08-20): you supply the design; we generate 21 PNGs from it, then map `emotion` → file. That is still “our tree”, not Xiaozhi’s emoji partition.
 
-**Do not generate the 21 PNGs yet.** Wait until Q1 is locked (LCD invert / `SWAP_XY` / mirror after T2). Placeholder / solid-colour frames are OK for B1. Final art size follows the **active pixels after geometry**, likely 320×240 landscape.
+**Do not generate the 21 PNGs yet.** Face display is **deferred** until after motors. First lock Q1 as **landscape 320×240** (`DISPLAY_SWAP_XY true` expected). Placeholders only if someone starts B early.
 
 ### 1.1 What `USE_EMOTE_MESSAGE_STYLE` / `assets.bin` actually is
 
@@ -193,7 +193,7 @@ Must change immediately (donor is wrong for this robot):
 | `DISPLAY_RST_PIN` | GPIO **45** | GPIO **39** |
 | Board `config.json` `type` / `name` | `bread-compact-wifi-lcd` | `desktop-robot` (lowercase, hyphens only) |
 | Flash in `sdkconfig_append` | often 8 MB | **16 MB** |
-| Motors / battery macros | absent | Motors in Phase C. **Battery ADC: hold** — do not add until pack is OK. |
+| Motors / battery macros | absent | **Motors now (Phase C).** Battery ADC: hold. |
 
 Also:
 
@@ -258,7 +258,7 @@ Do these after the device shows up, **before** writing motor MCP:
 | Setting | v0 |
 |---|---|
 | Model | default Qwen realtime is fine |
-| Role / persona | English desk robot; later add “you may call move tools; keep motions short; stop when asked” (Phase C) |
+| Role / persona | English desk robot. **Paste the Phase C block in §9.6** once MCP tools exist (commands + small gestures; stop immediately). |
 | Language | **English** (same as firmware en-US) |
 | MCP | leave on — device tools advertise themselves |
 | OTA | default official channel. Unique `desktop-robot` type so stock breadboard firmware cannot overwrite us |
@@ -348,7 +348,7 @@ MOTOR_STBY               14   # plus 10 kΩ to GND in hardware
 BATTERY_ADC_GPIO         1    # ADC1_CH0, after 100k/100k divider
 ```
 
-LCD geometry starts as donor `CONFIG_LCD_ST7789_240X320` (240×320, `SWAP_XY false`). After the first colour-bar, lock invert / mirror / swap in **our** `config.h` (PRD open item). Chassis face is landscape; expect to end at **320×240 with `DISPLAY_SWAP_XY true`**. Face PNGs are drawn in that final orientation.
+LCD: donor starts `CONFIG_LCD_ST7789_240X320` (`SWAP_XY false` = portrait). **Next software job after `desktop-robot/` exists:** landscape on the chassis — set `DISPLAY_SWAP_XY true` (and invert/mirror until text is upright). Lock those bits into this spec as **Q1**. Face PNGs wait until Q1.
 
 ### 5.2 `config.json` (sketch)
 
@@ -422,11 +422,12 @@ Pass/fail is serial log + one human observation. Do not write a test framework.
 - Do not block Phase A/B/C on this.
 - Later: `AdcBatteryMonitor` on GPIO1. GPIO1 must not be LCD CS.
 
-### T7 — Motors (Phase C only)
+### T7 — Motors (Phase C — after landscape, **before** face art)
 
 - C1 fitted. Switch on, still no twitch at idle.
-- Firmware `Move(forward, 300)` — short, desk-safe.
-- Backward wheel: swap `AIN1`/`AIN2` (or B) in firmware, do not resolder.
+- Serial or MCP: `forward` ~1 s, then **stop** (voice or `self.robot.stop`).
+- Then a 90° spin guess (§9.4 table) and a gesture-length spin. Tune times; write measured ms back into this spec.
+- Backward / mirrored wheel: swap that side’s IN1/IN2 in `config.h`, do not resolder.
 
 Antenna: if the module has U.FL, fit a 2.4 GHz antenna before T5. GSM-only antennas fail Wi-Fi mysteriously.
 
@@ -435,18 +436,22 @@ Antenna: if the module has U.FL, fit a 2.4 GHz antenna before T5. GSM-only anten
 ## 7. Development phases
 
 ```text
-Phase 0  Toolchain + donor flash
-Phase A  Our board pins + stock Xiaozhi voice + xiaozhi.me   ← gate
-Phase B  Face module (PNG map → liveliness)
-Phase C  Motor PWM HAL + MCP self.robot.move + role prompt
-Phase D  Local web panel (PRD work item 6) — after C
+Phase 0  Toolchain + donor flash          DONE 2026-08-20 (T5 on LCD/serial; T3 speaker HOLD)
+Phase A  desktop-robot/ folder + landscape LCD (SWAP_XY) + RST 39
+Phase C  Motor PWM + MCP + role prompt     ← next after landscape
+Phase B  Face PNGs                         ← after motors work (not blocking wheels)
+Phase D  Local web panel                   ← after C
 ```
 
-Rule: **do not start the next phase’s code until the previous gate is green on hardware**, except that PNG art can be drawn in parallel during Phase A.
+**Use the donor only until `desktop-robot/` exists.** Donor has no TB6612 pins. Landscape + motors both need our `config.h`. Do not edit `bread-compact-wifi-lcd` in place.
+
+Rule: A (folder + landscape) green on the desk before PWM. C1 fitted. Face (B) is **not** a gate for C.
 
 ---
 
-## 8. Phase B — Face module (first custom software)
+## 8. Phase B — Face module (**deferred** until after Phase C)
+
+Keep this contract; **do not implement custom `RobotFaceDisplay` until wheels demo.** Until then, stock Xiaozhi LCD + chat text is enough. Cloud still sends `type: "llm"` `emotion` — ignore it for art, optional firmware fallback can still wiggle wheels (Phase C).
 
 ### 8.1 Contract (unchanged upstream) — face follows the conversation
 
@@ -505,58 +510,151 @@ Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed. 16
 
 ---
 
-## 9. Phase C — PWM + MCP (plan only)
+## 9. Phase C — PWM + MCP (next after landscape)
 
-Do not implement until B2 works.
+Implement after `desktop-robot/` flashes and the LCD is landscape (Q1 at least `SWAP_XY` tried). **Do not wait for Phase B face art.** C1 must be fitted. Official refs: [mcp-usage.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-usage.md) · [mcp-protocol.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-protocol.md) · [websocket.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/websocket.md).
+
+### 9.0 Two product features, one motor HAL
+
+| Feature | User says / feels | Who decides PWM | Channel |
+|---|---|---|---|
+| **A. Voice drive** | “go forward”, “turn left 90 then go forward”, “stop” | LLM picks `action` + duration from the table in the **tool description**; firmware clamps | MCP `self.robot.move` / `self.robot.stop` |
+| **B. Body language** | “are you happy?” → short spin while talking | LLM *should* call the **same** `move` with `style=gesture`; if it forgets, firmware `SetEmotion` fallback | Face = WebSocket `type: llm` **not MCP**; wheels = MCP or fallback |
+
+Do **not** register a second MCP like `self.robot.emote`. Xiaozhi already has two buses on one WebSocket:
+
+```text
+type: "stt"     user transcript
+type: "llm"     { "emotion": "happy", "text": "😀" }     → display only
+type: "tts"     start/stop + sentence text
+type: "mcp"     payload = JSON-RPC 2.0 tools/call         → wheels
+```
+
+Emotion is **never** an MCP tool in upstream. Adding `self.robot.happy` would duplicate `type: llm`, and the model can fire **both MCPs in one turn** (double spin) or neither. One move tool + prompt + firmware fallback is more stable.
+
+`hello` advertises `"features": { "mcp": true }`. Cloud `tools/list` then `tools/call`:
+
+```json
+{
+  "session_id": "xxx",
+  "type": "mcp",
+  "payload": {
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "id": 1,
+    "params": {
+      "name": "self.robot.move",
+      "arguments": { "action": "spin_left", "duration_ms": 800, "style": "command" }
+    }
+  }
+}
+```
+
+Property types on device MCP are **bool / int / string only** (no JSON arrays). Sequences = comma string, see §9.2.
 
 ### 9.1 HAL (`motor_driver`)
 
-One function the rest of the world calls:
-
 ```text
-Move(direction, duration_ms)
-  direction: forward | backward | left | right | spin
-  duration_ms: default 500, min 100, max 3000  — hard stop even if the model asks for more
+Move(action, duration_ms, style)
+  action: forward | backward | left | right | spin_left | spin_right | turn_around
+  style:  command (default) | gesture
+  duration_ms: command 200–4000 (default from table); gesture 200–1500
+  hard cap 4000 ms even if the model asks for more  — desk demo, not a rover
+
+Queue(steps)
+  up to 3 steps, e.g. spin_left 800 ms then forward 1500 ms
+  Stop() clears the queue
 
 Stop()
-  immediate: PWM 0, STBY low, cancel pending fallback. No coast past the call.
+  PWM 0, STBY low, empty queue, cancel emotion fallback. No coast.
 ```
 
-- LEDC PWM on GPIO8 / 11. Direction pins 9/10 and 12/13. `STBY` high only while moving.
-- Mutex. Last command wins. **`Stop()` wins over everything**, including emotion fallback and a Move that has not finished its duration.
-- Listening / new wake **stops motion** (PRD). User said stop → it stops, even mid-wiggle.
-- Pack voltage &lt; ~3.50 V (GPIO1 ~1.75 V) → refuse Move, optional `sleepy` face. **Skip this check while battery is on hold.**
-- Conservative duty in v0 (open item: exact %). Start low enough that it cannot leave the desk.
-- Do not `Move` while Type-C is charging (product rule; if we cannot detect charge, document “switch off to charge”).
+Kinematics (differential, no encoder / no IMU — **open loop**):
 
-### 9.2 MCP
+| action | Left wheel | Right wheel |
+|---|---|---|
+| forward | +PWM | +PWM |
+| backward | −PWM | −PWM |
+| left | −PWM (or 0) | +PWM |
+| right | +PWM | −PWM (or 0) |
+| spin_left | −PWM | +PWM |
+| spin_right | +PWM | −PWM |
+| turn_around | same as spin_left for ~2× the 90° time | |
 
-Register in `desktop_robot_board.cc` `InitializeTools()`, not in Application. See [mcp-usage.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-usage.md).
+- LEDC PWM GPIO8 / 11. Direction 9/10 and 12/13. `STBY` high **only while moving**.
+- Mutex. **`Stop()` wins over everything.** New wake / `listening` calls Stop (user can interrupt by speaking).
+- Battery voltage lock **skip** while pack is HOLD.
+- Charge: if we cannot detect Type-C, document “switch off to charge”; do not spin on a tiny USB-only rail if VM sags — human watches first tests.
+- Duty **35%** starting point (Q6). Raise only after a desk test that does not walk off the table.
+
+### 9.2 MCP tools (exactly two)
+
+Register in `desktop_robot_board.cc` `InitializeTools()`. Built-in `self.get_device_status` / volume / brightness stay.
 
 ```text
-name: self.robot.move
-description: Short desk-safe motion. Expression, not navigation.
-properties:
-  direction: string  forward|backward|left|right|spin
-  duration_ms: int   100–3000, default 500
-callback: MotorDriver::Move(...)
+self.robot.move
+  description: SEE §9.6 — must include the time table so the LLM does not invent PWM.
+  properties:
+    action       string   forward|backward|left|right|spin_left|spin_right|turn_around
+    duration_ms  int      200–4000, optional (firmware default from §9.4 if 0/omitted)
+    style        string   command|gesture, default command
+    sequence     string   optional, max 3 steps: "spin_left:800,forward:1500"
+                          If set, ignore action (except Stop). Firmware parses this string.
 
-name: self.robot.stop
-description: Stop wheels immediately. User asked to stop, or new listen started.
-callback: MotorDriver::Stop()
+self.robot.stop
+  description: Stop wheels immediately. User said stop / wait / freeze / don't move.
+  properties: (none)
 ```
 
-Built-in tools (`self.get_device_status`, volume, brightness) stay. We add these two. Role prompt must mention **stop when asked**.
+`sequence` is how “turn left 90 and go forward” works in **one** call (LLM is bad at two ordered `tools/call` without a queue). Firmware also **queues** a second `move` if it arrives before the first finishes (max 3). `stop` dumps the queue.
 
-### 9.3 Emotion → motion fallback (locked: on, interruptible)
+### 9.3 Why not two MCP tools
 
-Firmware does not contain the persona. After the tools exist:
+| Split `drive` + `gesture` | One `move` + `style` (**this spec**) |
+|---|---|
+| Model can call both at once → two motions stacked | One motion path, `style` only changes the **cap** (gesture ≤ 1.5 s) |
+| Two descriptions to keep in sync | One table in one description |
+| Face still needs `type: llm` anyway | Face stays on `llm`; wheels on MCP |
 
-1. xiaozhi.me role prompt **in English**: you have a body; short motions that fit the mood; **not every sentence**; **stop immediately when the user says stop**.
-2. **Fallback is in v0.** If the model never calls `self.robot.move`, `SetEmotion` may trigger a tiny mapped motion (`happy` → short spin, `confused` → left-right, etc.). Mapping table lives in board code, not in the cloud.
-3. **Stop beats fallback.** `Stop()`, new wake, and `listening` cancel the wiggle and drop STBY. Fallback must not queue behind a stop. A compile/runtime flag still exists to disable the whole mapping if it gets annoying — default **on**.
+Gesture vs command is a **duration cap + prompt**, not a second protocol.
 
-### 9.4 Wiring note
+### 9.4 Open-loop time table (starting guesses — **tune on desk**)
+
+Geometry from `04-frame/params.scad`: wheel Ø **65 mm** (circumference ≈ **204 mm**), track ≈ **2 × axle_x** = **130 mm** (`axle_x = body_w/2 + wheel_w/2 − 2`).
+
+No official Xiaozhi PWM-for-degrees table (their `self.chassis.go_forward` is often a **fixed gait** with no duration). TT yellow motors are typically ~1:48, ~100–200 RPM no-load at 6 V; we run ~3.7–5 V on VM, **35% duty**, on carpet/desk friction. **These ms are fiction until you time one 90° spin.**
+
+| Intent | First guess at 35% PWM | What to measure |
+|---|---|---|
+| Gesture wiggle / happy spin | `spin_left` **400 ms** | “cute”, not a full turn |
+| ~90° in-place | `spin_left` or `spin_right` **800 ms** | phone compass / mark on lid |
+| ~180° turn around | `turn_around` **1600 ms** | |
+| Creep forward (demo) | `forward` **1000–1500 ms** | expect ~5–15 cm, then stop |
+| Creep back | `backward` **800 ms** | |
+| Arc “left then forward” | sequence `spin_left:800,forward:1200` | not a true circular arc |
+
+Put the same numbers in the MCP **description** so the model uses `duration_ms` instead of inventing “PWM 90”. After T7, **overwrite this table with measured values** (one line in this spec + firmware constants `kSpin90Ms` etc.).
+
+Firmware must **not** expose raw PWM 0–255 to the LLM. The model reasons in **actions + milliseconds**.
+
+### 9.5 Emotion → motion fallback (still on)
+
+If the model sets `emotion` via `type: llm` but never calls `move`:
+
+| emotion | fallback gesture |
+|---|---|
+| happy / laughing / funny | `spin_left` 400 ms |
+| confused / thinking / embarrassed | `left` 250 + `right` 250 (queue) |
+| sad / sleepy / angry | **none** |
+| others | none |
+
+Disable with a `config.h` flag if it gets noisy. Stop / listen still wins. Face PNGs still deferred — fallback does not need `RobotFaceDisplay`.
+
+### 9.6 Role prompt (paste on xiaozhi.me when tools exist)
+
+Full paste text + MCP `AddTool` description: [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md). English, console only (not a secret). Update times there when T7 is measured.
+
+### 9.7 Wiring note
 
 If a wheel is reversed, swap that side’s IN1/IN2 in `config.h`.
 
@@ -578,7 +676,8 @@ On-device HTTP + WebSocket panel: 21 emotion buttons, drive pad, battery %. Same
 | RAM: voice + LVGL + later HTTP | N16R8 PSRAM; one decoded face in PSRAM |
 | Motor brown-out | No PWM until C1; split VM; cap duration and duty |
 | GPIO14 float at boot | Hardware R3; firmware only raises STBY in Move |
-| USB vs battery on 5V pin | Flash switch-off; run USB-unplugged |
+| LLM stacks two motions | One `move` tool + queue cap 3 + Stop wins |
+| Open-loop “90°” is wrong | Table is a guess; measure T7; do not expose raw PWM to the LLM |
 
 ---
 
@@ -586,7 +685,7 @@ On-device HTTP + WebSocket panel: 21 emotion buttons, drive pad, battery %. Same
 
 Reply with numbers. Skip any that are still unknown; they stay open items.
 
-**Q1. LCD geometry after T2.** Invert? SWAP_XY? Mirror X/Y? **Blocks final face PNG generation.** Until this is locked, Phase B uses placeholders only.
+**Q1. LCD geometry.** **In progress:** make **landscape** first (`DISPLAY_SWAP_XY true` likely). Then invert / mirror until chat text is upright. Write the four flags here when T2 on `desktop-robot/` is done. Blocks final face PNGs only — **does not block motors**.
 
 **Q2. Face storage.** **Locked (a) for first bring-up:** 21 LVGL C arrays / compiled-in images generated from your art. (b) littlefs later if flash is tight.
 
@@ -596,9 +695,9 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 **Q5. First wake word.** **Locked:** v0 = built-in **Hi ESP**. Custom **hello momo** after Phase A.
 
-**Q6. Motor v0 duty.** e.g. 30 / 40 / 50 %? Max duration 1000 vs 3000 ms?
+**Q6. Motor v0 duty / duration.** **Locked start:** duty **35%**. Hard cap **4000 ms** (demo). Gesture cap **1500 ms**. 90° spin first guess **800 ms** — replace with a stopwatch after T7 (§9.4).
 
-**Q7. Emotion → motion fallback.** **Locked: yes in v0**, and **stop always wins.** Cloud `emotion` can trigger a tiny Move if the model did not call the tool. User says stop / new listen / `self.robot.stop` → PWM 0 and STBY low immediately. Mapping must be easy to disable.
+**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a second MCP. Face stays on WebSocket `type: llm`. Stop always wins.
 
 **Q8. RGB LED pin.** **Locked as “onboard, headers empty”.** You did not miss a wire. GPIO38 and GPIO48 on the pin header stay unused. The WS2812 is already on the DevKit; firmware drives 48 (v1.0) or 38 (v1.1). Do not treat empty 38/48 as a soldering error. If the square LED never lights after T1, only then swap the macro. Some clones have no RGB — then skip.
 
@@ -610,15 +709,16 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 ## 13. Definition of done (v0)
 
-1. `desktop-robot` board builds, flashes, unique OTA type.
-2. Wake → xiaozhi.me conversation, 20 s, on our pins (RST 39, simplex I2S).
-3. Cloud `emotion` on a voice reply changes the full-screen face in the same turn; unknown names → `neutral`.
-4. Idle face is not a frozen poster (bob or crossfade visible).
-5. `self.robot.move` exists, hard-capped, desk-safe; emotion fallback can wiggle; **`self.robot.stop` / user “stop” / new listen halt immediately**.
-6. Wheels do not move at power-on.
-7. No API keys in the git tree.
+Motors can ship before custom faces.
 
-When this list is true, open v0.1 for the LAN panel and duty-cycle tuning — not before.
+1. `desktop-robot` board builds; unique OTA type; RST **39**; LCD **landscape** (Q1 flags written).
+2. Wake → xiaozhi.me conversation on our pins (T3 speaker may still be HOLD).
+3. `self.robot.move` + `self.robot.stop`; 35% duty; ≤4 s; voice **stop** halts; queue for “turn then go”.
+4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence.
+5. Wheels dead at power-on. C1 fitted before first PWM.
+6. No API keys in git. Face PNGs **not** required for this list.
+
+When motors are demo-safe, then Phase B faces. LAN panel = v0.1.
 
 ---
 
@@ -639,10 +739,10 @@ Do not push “I started Phase A”. Push when the **human** has seen the gate:
 
 | Gate | Human saw | Then push |
 |---|---|---|
-| Phase 0 | Donor flash + serial alive (LCD may be black) | Firmware OK to have on GitHub; docs only if you changed them |
-| **Phase A / T5** | Hotspot + xiaozhi.me + **20 s English talk**, `emotion=` in log. After `desktop-robot/` exists: RST 39, screen not stuck on 45 | **Firmware + docs** (tick todos, write Q1 if T2 is known) |
-| Phase B2 | Cloud `emotion=` matches the face (placeholders OK) | Both repos |
-| Phase C | Short Move + **stop** really stops | Both repos |
+| Phase 0 | Donor flash + serial + T5 (LCD/serial OK; speaker HOLD) | Done 2026-08-20 |
+| **Phase A** | `desktop-robot/` + RST 39 + **landscape** | Firmware + docs (Q1 flags) |
+| **Phase C / T7** | Short moves + **stop**; 90° time measured | Both repos; update §9.4 numbers |
+| Phase B2 | Face files match `emotion=` | Later |
 
 Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”.
 

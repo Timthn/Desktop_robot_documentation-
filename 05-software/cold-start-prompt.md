@@ -25,9 +25,9 @@ Desk voice companion on wheels. Fork Xiaozhi, official [xiaozhi.me](https://xiao
 
 ## Tonight vs later
 
-**Phase 0 first:** stock donor board `Bread Compact WiFi + LCD` must **talk** (hotspot + xiaozhi.me + ~20 s English). LCD may be **black** (donor RST=GPIO45; this robot’s RST wire is **GPIO39**). That is expected. Do **not** add `desktop-robot/` until the human confirms T5 (voice works).
+**T5 is done.** Next: copy donor → `desktop-robot/` (RST 39, 16 MB, motor GPIOs). Then **landscape** (`SWAP_XY`). Then **motors** (spec §9). **Do not build custom faces yet.** Do not edit the donor board folder.
 
-After T5: Phase A = copy donor → `desktop-robot/`, RST **39**, type `desktop-robot`, 16 MB. Then B (face placeholders until Q1), then C (motors). Stop at each hardware gate.
+Donor LCD may already work — still create `desktop-robot/` before PWM. Motors are not on the donor pin table.
 
 ## Do not
 
@@ -36,16 +36,16 @@ After T5: Phase A = copy donor → `desktop-robot/`, RST **39**, type `desktop-r
 - Forget spec **§4.4**: `managed_components/` is gitignored — re-apply `patches/esp-ml307-skip-hostname.patch` after every `78/esp-ml307` fetch, or OTA dies with `-0x2700`
 - Rewrite Application / voice WebSocket / ESP-SR
 - Generate final 21 face PNGs until spec Q1 (LCD invert/SWAP_XY) is locked
-- Battery ADC (hold); motors before A+B2 and capacitor C1
+- Battery ADC (hold); PWM only after `desktop-robot/` + C1 + T0 (no twitch). Face art after motors.
 - Hide status bar or chat text until face art ships (Q3/Q4)
 
 ## Git (spec §14)
 
-- Push **when a phase actually passed on the desk**, not after typing files. Phase A push = T5 true, then push **both** repos.
+- Push after landscape works, then after T7 motors, not after typing files. Spec §14.
 - You may **copy** `agent.todo.md` into this firmware folder as `agent.todo.working.md` and tick it while coding. **Before push:** merge ticks (and any real spec fixes) back into the documentation repo. Do not let the working copy become a second spec.
 
 ## Locked (do not reopen)
 
 English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until face art; emotion JSON from cloud drives the face; emotion→motion fallback on, **stop always wins**; two repos as above. Official `api.tenclass.net` TLS hostname skip: spec **§4.4** (re-apply after `managed_components` refresh).
 
-Start by: (1) confirm this folder is a full xiaozhi tree, (2) tell the human what they must do from developer.todo (IDF 6.0.2, donor flash, hotspot, bind), (3) wait for T5 before creating `desktop-robot/`.
+Start by: (1) confirm xiaozhi tree, (2) create `desktop-robot/` if missing, (3) landscape SWAP_XY, (4) motors per spec §9. Wait for human T0/C1 before PWM.

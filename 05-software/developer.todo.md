@@ -10,7 +10,7 @@ Bring-up checklist. Firmware: [Timthn/Desktop_AI_buddy](https://github.com/Timth
 | **[you]** | Phone, account, physical bench, pass/fail judgment |
 | **[both]** | Agent runs; you must be present to verify or click |
 
-**Phase 0 / T5 (2026-08-20):** donor flashed, hotspot `TimTHN`, xiaozhi.me bound, English chat on LCD + serial. Speaker **T3 HOLD** (MAX98357A module had no IC). Next: Phase A `desktop-robot/` (RST 39).
+**Phase 0 / T5 (2026-08-20):** donor flashed, hotspot `TimTHN`, xiaozhi.me bound, English chat on LCD + serial. Speaker **T3 HOLD**. **Next:** Phase A `desktop-robot/` + **landscape**, then **motors** (not faces).
 
 After **T5** is true: push both repos (spec §14).
 
@@ -60,10 +60,11 @@ Meter checks before first power: [pin-config.md](../03-hardware/hardware_doc/pin
 | **T4** Mic / wake | **[both]** | You say Hi ESP; agent sees wake in log |
 | **T5** Cloud | **[both]** | §1 + §2 done — **Phase 0/1 voice gate** |
 | **T6** Battery ADC | — | **Skip** (hold) |
-| **T7** Motors | **[both]** | After B2 + C1. Agent triggers Move; you confirm motion + **stop** |
+| **T7** Motors | **[both]** | After **landscape** + C1 (not after face). Agent: Move; you: motion + **stop**. Time a 90° spin → spec §9.4 |
 
 ## 4. After agent adds `desktop-robot/`
 
-- [ ] **[both]** Flash `desktop-robot`; you confirm LCD works (RST 39); agent writes **Q1** into spec from your description
-- [ ] **[agent]** Keep status bar + chat until face art (Q3/Q4)
-- [ ] **[agent]** No final 21 PNGs until Q1 locked
+- [ ] **[both]** Flash `desktop-robot`; LCD **landscape**; RST 39; write **Q1**
+- [ ] **[both]** Motors T7 (C1 first). Paste spec §9.6 on xiaozhi.me
+- [ ] **[agent]** No face PNGs until after motor demo + Q1
+- [ ] **[agent]** Keep status bar + chat (Q3/Q4)
