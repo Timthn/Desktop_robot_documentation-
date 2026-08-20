@@ -2,7 +2,7 @@
 
 Source of truth: [software-spec-v0.md](software-spec-v0.md). Bring-up: [developer.todo.md](developer.todo.md). Work in **[Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy)**.
 
-**Checkpoint 2026-08-20 evening.** Phase A is on the desk. T3 speaker **pass**. Face v0 shipped early. Motor/battery **code** is in; PWM and ADC enable wait on hardware. MCP has `move` / `stop` / `standby`. Next is C1 + T0 + paste role prompt + T7 — not a new board folder.
+**Checkpoint 2026-08-20 evening.** Phase A is on the desk. T3 speaker **pass**. Face v0 shipped early. Motor/battery **code** is in; PWM and ADC enable wait on hardware. MCP has `move` / `stop` / `quiet` / `standby`. Next is C1 + T0 + paste role prompt + T7 — not a new board folder.
 
 Working copy OK; **sync ticks back here before push.** Git: spec §14.
 
@@ -14,7 +14,7 @@ Working copy OK; **sync ticks back here before push.** Git: spec §14.
 - Turn off `DISPLAY_INVERT_COLOR` to “fix” face colours (PNGs are pre-inverted for the panel)
 - Enable `BATTERY_MONITOR_ENABLE` on a floating GPIO1
 - PWM before C1 and non-twitch idle (T0)
-- Face MCP (`self.robot.emote` etc.) — wheels use `self.robot.move` + `stop`; session exit is `self.robot.standby` (spec §9.0). Face stays on WebSocket `type: llm`.
+- Face MCP (`self.robot.emote` etc.) — wheels use `self.robot.move` + `stop`; cut TTS is `self.robot.quiet`; session exit is `self.robot.standby` (spec §9.0). Face stays on WebSocket `type: llm`.
 - Hide status bar / chat text until we drop them together (Q3/Q4)
 - Expose raw PWM 0–255 to the LLM
 - Swap MAX98357A for a PAM8403 (would need a different codec)
@@ -37,8 +37,9 @@ Donor flash + T5 (LCD/serial). Re-apply spec **§4.4** TLS patch after `esp-ml30
 - [x] Queue max 3 steps; `sequence` string `spin_left:800,forward:1500`
 - [x] MCP `self.robot.move` + `self.robot.stop` (descriptions include §9.4 times)
 - [x] MCP `self.robot.standby` — stop wheels, close audio channel, return to wake-word idle
+- [x] MCP `self.robot.quiet` — abort TTS, stay listening (not standby)
 - [x] Emotion fallback table §9.5; flag to disable; Stop / listen still wins
-- [ ] Human pastes updated §9.6 prompt on xiaozhi.me (includes standby)
+- [ ] Human pastes updated §9.6 prompt on xiaozhi.me (includes quiet + standby)
 - [ ] T7: measure real 90° ms → update spec §9.4 + firmware constants
 - [ ] Low-battery `Move()` lock: `BATTERY_LOW_MOTOR_LOCK` after T6
 

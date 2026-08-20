@@ -13,9 +13,9 @@ This file is the **software** source of truth. If it disagrees with the PRD on t
 
 **Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face. PWM still needs C1 and a non-twitch idle (T0).
 
-**What actually happened the same day:** A landed (Q1 locked). Face PNGs were generated and flashed **before** T7 (human asked to see eyes). Motor MCP is in firmware but must not PWM until C1 + T0. Battery module arrived; ADC stays disabled until the divider is soldered. Replacement MAX98357A wired; **T3 pass** (TTS heard). `self.robot.standby` ends listening and returns to wake-word idle.
+**What actually happened the same day:** A landed (Q1 locked). Face PNGs were generated and flashed **before** T7 (human asked to see eyes). Motor MCP is in firmware but must not PWM until C1 + T0. Battery module arrived; ADC stays disabled until the divider is soldered. Replacement MAX98357A wired; **T3 pass** (TTS heard). `self.robot.quiet` aborts TTS and keeps listening; `self.robot.standby` ends the session and returns to wake-word idle.
 
-**Next on the bench:** paste updated §9.6 (includes standby) → C1 + T0 → T7. Then T6 after the battery divider is on GPIO1.
+**Next on the bench:** paste updated §9.6 (includes quiet + standby) → C1 + T0 → T7. Then T6 after the battery divider is on GPIO1.
 
 ---
 
@@ -539,6 +539,7 @@ Firmware `motor_driver` + MCP tools **are already in** `desktop-robot/`. T7 is t
 | **A. Voice drive** | “go forward”, “turn left 90 then go forward”, “stop” | LLM picks `action` + duration from the table in the **tool description**; firmware clamps | MCP `self.robot.move` / `self.robot.stop` |
 | **B. Body language** | “are you happy?” → short spin while talking | LLM *should* call the **same** `move` with `style=gesture`; if it forgets, firmware `SetEmotion` fallback | Face = WebSocket `type: llm` **not MCP**; wheels = MCP or fallback |
 | **C. End session** | “return to standby”, “goodbye”, “that's all” | LLM calls `self.robot.standby`; firmware stops wheels and closes the audio channel (same as BOOT in listening) | MCP `self.robot.standby` — **not** an emotion tool |
+| **D. Stop talking** | “stop talking”, “be quiet”, “shut up” | LLM calls `self.robot.quiet`; firmware aborts TTS and **stays listening**. Not standby. Mid-TTS: say **Hi ESP** first (BOOT is optional); AEC-off cannot STT while speaking | MCP `self.robot.quiet` |
 
 Do **not** register a face MCP like `self.robot.emote`. Xiaozhi already has two buses on one WebSocket:
 
@@ -606,9 +607,9 @@ Kinematics (differential, no encoder / no IMU — **open loop**):
 - Charge: if we cannot detect Type-C, document “switch off to charge”; do not spin on a tiny USB-only rail if VM sags — human watches first tests.
 - Duty **35%** starting point (Q6). Raise only after a desk test that does not walk off the table.
 
-### 9.2 MCP tools (three: move, stop, standby)
+### 9.2 MCP tools (four: move, stop, quiet, standby)
 
-Register in `desktop_robot_board.cc` `InitializeTools()`. Built-in `self.get_device_status` / volume / brightness stay. Do **not** add a fourth tool for emotion.
+Register in `desktop_robot_board.cc` `InitializeTools()`. Built-in `self.get_device_status` / volume / brightness stay. Do **not** add a tool for emotion.
 
 ```text
 self.robot.move
@@ -624,13 +625,17 @@ self.robot.stop
   description: Stop wheels immediately. User said stop / wait / freeze / don't move.
   properties: (none)
 
+self.robot.quiet
+  description: Abort TTS; keep the audio channel. User said stop talking / be quiet.
+  properties: (none)
+
 self.robot.standby
   description: End the voice session. Return to wake-word idle (before Hi ESP).
                Stops wheels and closes the audio channel. Same effect as BOOT while listening.
   properties: (none)
 ```
 
-`sequence` is how “turn left 90 and go forward” works in **one** call (LLM is bad at two ordered `tools/call` without a queue). Firmware also **queues** a second `move` if it arrives before the first finishes (max 3). `stop` dumps the queue. `standby` dumps the queue **and** leaves listening so the box is not stuck in auto-conversation. After TTS, default mode is `auto` (listen again); standby is how the user exits that loop by voice. Guard: do not `ToggleChatState` from `idle` (that would start listening). From `listening`, `ToggleChatState` closes the channel. BOOT still works without the model.
+`sequence` is how “turn left 90 and go forward” works in **one** call (LLM is bad at two ordered `tools/call` without a queue). Firmware also **queues** a second `move` if it arrives before the first finishes (max 3). `stop` dumps the queue. `quiet` aborts TTS only (conversation stays open). `standby` dumps the queue **and** leaves listening so the box is not stuck in auto-conversation. After TTS, default mode is `auto` (listen again); standby is how the user exits that loop by voice. Guard: do not `ToggleChatState` from `idle` (that would start listening). From `listening`, `ToggleChatState` closes the channel. BOOT still works without the model. Mid-TTS STT is off (AEC default off); say **Hi ESP** to abort playback without a button, then “stop talking” if needed.
 
 ### 9.3 Why not two MCP tools
 
@@ -676,7 +681,7 @@ Disable with a `config.h` flag if it gets noisy. Stop / listen still wins. Face 
 
 ### 9.6 Role prompt (paste on xiaozhi.me when tools exist)
 
-Full paste text + MCP `AddTool` description: [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md). English, console only (not a secret). Includes `self.robot.standby` (return to wake-word idle). **Re-paste after firmware adds a tool** — the console prompt is what makes the model call it. Update times there when T7 is measured.
+Full paste text + MCP `AddTool` description: [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md). English, console only (not a secret). Includes `self.robot.quiet` (abort TTS, keep listening) and `self.robot.standby` (return to wake-word idle). **Re-paste after firmware adds a tool** — the console prompt is what makes the model call it. Update times there when T7 is measured.
 
 ### 9.7 Wiring note
 
@@ -721,7 +726,7 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 **Q6. Motor v0 duty / duration.** **Locked start:** duty **35%**. Hard cap **4000 ms** (demo). Gesture cap **1500 ms**. 90° spin first guess **800 ms** — replace with a stopwatch after T7 (§9.4).
 
-**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a face MCP. Face stays on WebSocket `type: llm`. Stop always wins. Session exit is a **third** tool `self.robot.standby` (not emotion).
+**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a face MCP. Face stays on WebSocket `type: llm`. Stop always wins for wheels. Session exit is `self.robot.standby`. Cut TTS without ending the session is `self.robot.quiet`.
 
 **Q8. RGB LED pin.** **Locked as “onboard, headers empty”.** You did not miss a wire. GPIO38 and GPIO48 on the pin header stay unused. The WS2812 is already on the DevKit; firmware drives 48 (v1.0) or 38 (v1.1). Do not treat empty 38/48 as a soldering error. If the square LED never lights after T1, only then swap the macro. Some clones have no RGB — then skip.
 
@@ -737,7 +742,7 @@ Motors can still ship without B3 liveliness or hiding chat.
 
 1. `desktop-robot` board builds; unique OTA type; RST **39**; LCD **landscape** (Q1 flags written). **Done.**
 2. Wake → xiaozhi.me conversation on our pins. **T5 done. T3 done (speaker heard).**
-3. `self.robot.move` + `self.robot.stop` + `self.robot.standby`; 35% duty; ≤4 s; voice **stop** halts wheels; voice standby returns to wake-word idle. **Code done; T7 not run.**
+3. `self.robot.move` + `self.robot.stop` + `self.robot.quiet` + `self.robot.standby`; 35% duty; ≤4 s; voice **stop** halts wheels; voice quiet aborts TTS; voice standby returns to wake-word idle. **Code done; T7 not run.**
 4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence. **Code done; not hardware-verified.**
 5. Wheels dead at power-on. C1 fitted before first PWM. **Not yet.**
 6. No API keys in git. v0 face PNGs **are** on the device; they are not a T7 gate.

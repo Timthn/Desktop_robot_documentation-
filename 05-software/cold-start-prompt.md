@@ -25,11 +25,11 @@ Desk voice companion on wheels. Fork Xiaozhi, official [xiaozhi.me](https://xiao
 
 ## Tonight vs later
 
-**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked).** Face v0 PNGs follow `emotion`. Motor MCP is in firmware (`move` / `stop` / `standby`).
+**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked).** Face v0 PNGs follow `emotion`. Motor MCP is in firmware (`move` / `stop` / `quiet` / `standby`).
 
 **Next (hardware gates, not a new board folder):**
 
-1. Human pastes updated `xiaozhi-role-prompt.md` on xiaozhi.me (includes standby).
+1. Human pastes updated `xiaozhi-role-prompt.md` on xiaozhi.me (includes quiet + standby).
 2. C1 on VM + T0 (wheels dead at idle) before any PWM.
 3. T7: move + stop; measure 90°.
 4. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin.

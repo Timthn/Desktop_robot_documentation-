@@ -10,7 +10,7 @@ Bring-up checklist. Firmware: [Timthn/Desktop_AI_buddy](https://github.com/Timth
 | **[you]** | Phone, account, physical bench, pass/fail judgment |
 | **[both]** | Agent runs; you must be present to verify or click |
 
-**Checkpoint 2026-08-20 evening:** Phase 0/T5 done. T3 speaker **pass**. Phase A on the desk (`desktop-robot/`, RST 39, landscape, Q1 locked). 21 face PNGs follow cloud `emotion` (chat + status bar still on). Motor MCP is in firmware; do not PWM until C1 + T0. Battery monitor compiled with flags off. MCP now includes `self.robot.standby`. **Next on the bench:** paste updated [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) (includes standby) → C1/T0 → T7.
+**Checkpoint 2026-08-20 evening:** Phase 0/T5 done. T3 speaker **pass**. Phase A on the desk (`desktop-robot/`, RST 39, landscape, Q1 locked). 21 face PNGs follow cloud `emotion` (chat + status bar still on). Motor MCP is in firmware; do not PWM until C1 + T0. Battery monitor compiled with flags off. MCP: `move` / `stop` / `quiet` / `standby`. **Next on the bench:** paste updated [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) (includes quiet + standby) → C1/T0 → T7.
 
 ---
 
@@ -44,7 +44,7 @@ Re-enter AP: BOOT on boot, fill form again. Later flashes: **app partition only*
 - [x] **[you]** Console → add device → paste code
 - [x] **[agent]** TLS hostname skip for official `api.tenclass.net` (ZeroSSL cert is `mqtt.tenclass.net` only, 2026-08-20). Spec **§4.4**. Patch: firmware `patches/esp-ml307-skip-hostname.patch`. Re-apply after Component Manager refresh — `managed_components/` is gitignored
 - [x] **[both]** ~20 s English chat (Hanoi weather). LCD + serial `>>` / `<<`. **T5 gate 2026-08-20**
-- [ ] **[you]** Paste [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) on xiaozhi.me (now includes `self.robot.standby`). Firmware already has `move` / `stop` / `standby`. Without a re-paste the model will not call standby.
+- [ ] **[you]** Paste [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) on xiaozhi.me (includes `self.robot.quiet` + `self.robot.standby`). Without a re-paste the model will not call the new tools.
 
 ## 3. Bench tests
 
@@ -64,7 +64,7 @@ Meter checks before first power: [pin-config.md](../03-hardware/hardware_doc/pin
 ## 4. After `desktop-robot/` exists
 
 - [x] **[both]** Flash `desktop-robot`; LCD **landscape**; RST 39; **Q1 written**
-- [ ] **[both]** Motors T7 (C1 first). Paste updated spec §9.6 / [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) on xiaozhi.me (includes `self.robot.standby`)
-- [ ] **[both]** After flash: say **Hi ESP**, then “return to standby” / “goodbye” while it is listening. Should go back to wake-word idle. BOOT still does the same.
+- [ ] **[both]** Motors T7 (C1 first). Paste updated spec §9.6 / [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) on xiaozhi.me (includes `quiet` + `standby`)
+- [ ] **[both]** After flash: say **Hi ESP**, then “stop talking” while it is listening (keeps chat). Mid-TTS: **Hi ESP** first (no button). “return to standby” / “goodbye” ends the session.
 - [x] **[agent]** v0 face PNGs on the board (ahead of T7). Chat + status bar still on (Q3/Q4)
 - [x] **[agent]** Keep status bar + chat until a later hide-together change
