@@ -10,7 +10,7 @@ Bring-up checklist. Firmware: [Timthn/Desktop_AI_buddy](https://github.com/Timth
 | **[you]** | Phone, account, physical bench, pass/fail judgment |
 | **[both]** | Agent runs; you must be present to verify or click |
 
-**Checkpoint 2026-08-20 evening:** Phase 0/T5 done. T3 speaker **pass**. Phase A on the desk (`desktop-robot/`, RST 39, landscape, Q1 locked). 21 face PNGs follow cloud `emotion` (chat + status bar still on). Motor MCP is in firmware; do not PWM until C1 + T0. Battery monitor compiled with flags off. MCP: `move` / `stop` / `quiet` / `standby`. **Next on the bench:** paste updated [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) (includes quiet + standby) → C1/T0 → T7.
+**Checkpoint 2026-08-21:** Phase 0/T5 + T3 + Phase A + face v0 done. **Motors PWM running (T7 partial).** Desk: one `turn_around` at 1600 ms ≈ half circle → use **3200 ms**. Published firmware still defaults to 1600 — ask agent to bump constant. Battery ADC flags still **0**. Demo KB: [demo-knowledge-base-vietnam.md](demo-knowledge-base-vietnam.md). **Next:** re-paste role prompt → upload KB → ceremony line in prompt (optional) → finish T7 stopwatch.
 
 ---
 
@@ -44,7 +44,9 @@ Re-enter AP: BOOT on boot, fill form again. Later flashes: **app partition only*
 - [x] **[you]** Console → add device → paste code
 - [x] **[agent]** TLS hostname skip for official `api.tenclass.net` (ZeroSSL cert is `mqtt.tenclass.net` only, 2026-08-20). Spec **§4.4**. Patch: firmware `patches/esp-ml307-skip-hostname.patch`. Re-apply after Component Manager refresh — `managed_components/` is gitignored
 - [x] **[both]** ~20 s English chat (Hanoi weather). LCD + serial `>>` / `<<`. **T5 gate 2026-08-20**
-- [ ] **[you]** Paste [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) on xiaozhi.me (includes `self.robot.quiet` + `self.robot.standby`). Without a re-paste the model will not call the new tools.
+- [x] **[you]** Role Customize works on **phone** (desktop switch can stick). Paste / update [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) — include `turn_around` **3200 ms** + L/R mirror map
+- [ ] **[you]** Upload [demo-knowledge-base-vietnam.md](demo-knowledge-base-vietnam.md) to agent Knowledge Base; optional HKUST–VinUni closing speech paragraph
+- [ ] **[you]** Re-paste role prompt after any motor-time change (model will not pick up doc-only edits)
 
 ## 3. Bench tests
 
@@ -59,12 +61,13 @@ Meter checks before first power: [pin-config.md](../03-hardware/hardware_doc/pin
 | **T4** Mic / wake | **[both]** | You say Hi ESP; agent sees wake in log |
 | **T5** Cloud | **[both]** | §1 + §2 done — **Phase 0/1 voice gate** |
 | **T6** Battery ADC | **[both]** | Module in hand, **not soldered**. Firmware exists; `BATTERY_MONITOR_ENABLE` / `BATTERY_LOW_MOTOR_LOCK` stay **0** until divider is on GPIO1 and GPIO1 ≈ 2.10 V at a full cell |
-| **T7** Motors | **[both]** | After C1 + T0. Agent: Move; you: motion + **stop**. Time a 90° spin → spec §9.4 |
+| **T7** Motors | **[both]** | **In progress 2026-08-21.** Move + stop work. Full circle ≈ **3200 ms** `turn_around` (1600 ≈ half). Still write 90° stopwatch into §9.4 |
 
 ## 4. After `desktop-robot/` exists
 
 - [x] **[both]** Flash `desktop-robot`; LCD **landscape**; RST 39; **Q1 written**
-- [ ] **[both]** Motors T7 (C1 first). Paste updated spec §9.6 / [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) on xiaozhi.me (includes `quiet` + `standby`)
-- [ ] **[both]** After flash: say **Hi ESP**, then “stop talking” while it is listening (keeps chat). Mid-TTS: **Hi ESP** first (no button). “return to standby” / “goodbye” ends the session.
-- [x] **[agent]** v0 face PNGs on the board (ahead of T7). Chat + status bar still on (Q3/Q4)
+- [x] **[agent]** v0 face PNGs on the board. Chat + status bar still on (Q3/Q4)
 - [x] **[agent]** Keep status bar + chat until a later hide-together change
+- [ ] **[both]** Motors T7 finish: bump firmware `kMotorDefaultTurnAroundMs=3200`, reflash, re-paste prompt
+- [ ] **[both]** After flash: “stop talking” keeps chat; “return to standby” / “goodbye” / BOOT ends session (if `quiet`/`standby` on binary)
+- [ ] **[you]** Ceremony demo: “closing speech” / “ceremony remarks” → English short remarks from KB (no new MCP)

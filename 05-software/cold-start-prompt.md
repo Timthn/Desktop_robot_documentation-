@@ -25,13 +25,13 @@ Desk voice companion on wheels. Fork Xiaozhi, official [xiaozhi.me](https://xiao
 
 ## Tonight vs later
 
-**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked).** Face v0 PNGs follow `emotion`. Motor MCP is in firmware (`move` / `stop` / `quiet` / `standby`).
+**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked). T7 motors are in progress.** Face v0 PNGs follow `emotion`. Published motor defaults: duty **35%**, cap **4000 ms**, `turn_around` GitHub default **1600** → desk needs **3200**.
 
-**Next (hardware gates, not a new board folder):**
+**Next (not a new board folder):**
 
-1. Human pastes updated `xiaozhi-role-prompt.md` on xiaozhi.me (includes quiet + standby).
-2. C1 on VM + T0 (wheels dead at idle) before any PWM.
-3. T7: move + stop; measure 90°.
+1. Set `kMotorDefaultTurnAroundMs = 3200` in firmware and reflash.
+2. Human re-pastes `xiaozhi-role-prompt.md` (3200 + L/R mirror) and uploads `demo-knowledge-base-vietnam.md`.
+3. Finish T7: stopwatch 90°; confirm stop.
 4. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin.
 
 Do **not** recreate `desktop-robot/` or edit the donor folder. Do **not** hide chat/status yet (Q3/Q4). Do **not** PWM until C1 + T0.

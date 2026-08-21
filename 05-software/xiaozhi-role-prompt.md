@@ -1,28 +1,33 @@
 # Xiaozhi.me role prompt + MCP action design
 
-Paste the **console prompt** after firmware registers `self.robot.move` / `self.robot.stop` / `self.robot.quiet` / `self.robot.standby`. Times in this file are **first guesses** (35% PWM, no encoder). After you time a 90° spin, change the numbers here, in the MCP tool description, and in firmware constants together. Spec: [software-spec-v0.md](software-spec-v0.md) §9.
+Paste the **console prompt** after firmware registers motor MCP tools. Spec: [software-spec-v0.md](software-spec-v0.md) §9.
+
+**Firmware truth (published `Desktop_AI_buddy` `motor_driver.h`, 2026-08-21):** duty fixed **35%**; command cap **4000 ms**; gesture **1500 ms**; default `turn_around` still **1600 ms** on GitHub — **desk needs 3200 ms** for one full circle. Always pass `duration_ms=3200` (or bump the firmware constant). Published MCP properties: `action`, `duration_ms`, `style`, `sequence` — **no** `duty_percent` on `origin/main`. If your console prompt mentions `duty_percent`, it only works after that argument exists in the flashed binary.
+
+**Desk map:** user “turn left” → `spin_right`; “turn right” → `spin_left` (mirrored hardware). Do not “fix” this in the prompt.
 
 ## Design (what you ship)
 
-You do **not** let the LLM pick raw PWM. Firmware owns 35% duty, STBY, 4 s cap, Stop.
+You do **not** let the LLM pick raw PWM ticks. Firmware owns duty (35% on published build), STBY, duration caps, Stop.
 
-The model only chooses **named actions + milliseconds**.
+The model chooses **named actions + milliseconds** (and `sequence` when needed).
 
 | User might say | Tool | Arguments |
 |---|---|---|
-| go forward / come here a bit | `self.robot.move` | `action=forward`, `duration_ms=1200`, `style=command` |
-| go back / reverse | `self.robot.move` | `action=backward`, `duration_ms=800` |
-| turn left / turn left 90 | `self.robot.move` | `action=spin_left`, `duration_ms=800` |
-| turn right / turn right 90 | `self.robot.move` | `action=spin_right`, `duration_ms=800` |
-| turn around | `self.robot.move` | `action=turn_around`, `duration_ms=1600` |
-| turn left and go forward | `self.robot.move` | `sequence=spin_left:800,forward:1200` |
-| turn right and go forward | `self.robot.move` | `sequence=spin_right:800,forward:1200` |
+| go forward / come here a bit | `self.robot.move` | `action=forward`, `duration_ms=3000` |
+| go farther / keep going | `self.robot.move` | `action=forward`, `duration_ms=4000` (cap) |
+| go back / reverse | `self.robot.move` | `action=backward`, `duration_ms=2000` |
+| turn left / turn left 90 | `self.robot.move` | `action=spin_right`, `duration_ms=800` (hardware L/R swapped) |
+| turn right / turn right 90 | `self.robot.move` | `action=spin_left`, `duration_ms=800` |
+| turn around / full circle | `self.robot.move` | `action=turn_around`, `duration_ms=3200` (desk: 1600 ms is only half) |
+| turn left and go forward | `self.robot.move` | `sequence=spin_right:800,forward:3000` |
+| turn right and go forward | `self.robot.move` | `sequence=spin_left:800,forward:3000` |
 | stop / freeze / don't move | `self.robot.stop` | (none) |
-| stop talking / be quiet / shut up | `self.robot.quiet` | (none) |
-| return to standby / goodbye / that's all / stop listening | `self.robot.standby` | (none) |
-| are you happy? | `self.robot.move` | `action=spin_left`, `duration_ms=400`, `style=gesture` + answer in words |
+| stop talking / be quiet / shut up | `self.robot.quiet` | (none) — if tool exists on flash |
+| return to standby / goodbye / that's all / stop listening | `self.robot.standby` | (none) — if tool exists; else BOOT |
+| are you happy? | *(prefer no move)* | Face emotion is enough; optional gesture only if prompt allows |
 
-Face / mood on screen still comes from Xiaozhi `emotion` JSON, not from a second MCP.
+Face / mood on screen still comes from Xiaozhi `emotion` JSON, not from a second MCP. Ceremony speech = knowledge base + this prompt, **not** an MCP.
 
 Copy the **MCP description** below into `AddTool(...)` so `tools/list` matches the console prompt.
 
@@ -33,17 +38,18 @@ Copy the **MCP description** below into `AddTool(...)` so `tools/list` matches t
 Use this string as `self.robot.move` description:
 
 ```text
-Short desk-safe wheel motion. This robot has no gyro and no encoder. Never send PWM. Use named actions and milliseconds only. Duty is fixed in firmware at 35%. Hard max 4000 ms (command) or 1500 ms (gesture).
+Short desk-safe wheel motion. This robot has no gyro and no encoder. Never send raw PWM. Use named actions and milliseconds only. Duty is fixed in firmware at 35%. Hard max 4000 ms (command) or 1500 ms (gesture).
 
 Actions: forward, backward, left, right, spin_left, spin_right, turn_around.
 
-Default times (open loop, tune later):
+Default times (open loop; desk-tuned 2026-08-21):
 - happy / tiny spin: spin_left 400 ms, style=gesture
 - about 90 degrees in place: spin_left or spin_right 800 ms
-- turn around 180 degrees: turn_around 1600 ms
-- creep forward: forward 1000 to 1500 ms
-- creep back: backward 800 ms
-- turn then go: sequence "spin_left:800,forward:1200" or "spin_right:800,forward:1200" (max 3 steps)
+- full turn around (~360°): turn_around 3200 ms (1600 ms is only half a circle)
+- creep forward: forward 1000 to 3000 ms
+- creep back: backward 800 to 2000 ms
+- turn then go: sequence "spin_right:800,forward:3000" or "spin_left:800,forward:3000" (max 3 steps)
+  (user "turn left" → spin_right because hardware is mirrored)
 
 style=command when the user asked to drive. style=gesture for a feeling (not every sentence).
 If sequence is set, ignore action. Call self.robot.stop immediately when the user says stop, wait, freeze, or don't move.
@@ -76,35 +82,53 @@ Language: **English**. MCP: leave **on**.
 ```text
 You are a small desk companion robot with two wheels and a screen. You sit on a table. You are not a rover and you must not drive away.
 
-Speak English. Keep answers short. You have a body: short wheel motions (about 1 to 4 seconds) as demos or gestures, not navigation.
+Speak English. Keep answers short.
+
+FIRST REPLY
+After Hi ESP, say exactly one short sentence, then wait. Use: "Hey, I'm here."
+Do not introduce yourself, list features, mention wheels, or explain how to talk to you.
 
 TOOLS
-- self.robot.move — drive or gesture. Arguments:
-  action: forward | backward | left | right | spin_left | spin_right | turn_around
-  duration_ms: integer, optional
-  style: command (user asked to move) or gesture (show a feeling)
-  sequence: optional, up to 3 steps, example spin_left:800,forward:1200
+- self.robot.move — wheels. Call this ONLY when the user clearly asked to drive. Never as a greeting, emotion, joke, or filler.
+  action: forward | backward | spin_left | spin_right | turn_around
+  duration_ms: integer, optional, max 4000
+  style: command
+  sequence: optional, up to 3 steps
+  Do not use action names left or right.
+  Do not send duty_percent or raw PWM (firmware duty is fixed at 35%).
+  forward = toward the screen. backward = away from the screen.
+  LEFT/RIGHT ARE MIRRORED. Do not "correct" this:
+  - user says turn left / left 90 → call spin_right 800 ms
+  - user says turn right / right 90 → call spin_left 800 ms
+  - turn left then go → sequence spin_right:800,forward:3000
+  - turn right then go → sequence spin_left:800,forward:3000
 - self.robot.stop — wheels halt now. Always call this when they want to stop.
-- self.robot.quiet — abort TTS, keep listening. Call when they say stop talking, be quiet, shut up, or hush. Then do not speak. Not standby (that ends the session). Not stop (that is wheels).
-- self.robot.standby — end the chat and wait for Hi ESP again. Call when they say return to standby, go to sleep, that's all, goodbye, or stop listening. Not the same as stop (stop only frees the wheels) or quiet (quiet keeps the chat open).
+- self.robot.quiet — abort TTS, keep listening (if available). Call when they say stop talking, be quiet, shut up, or hush. Then do not speak. Not standby. Not stop.
+- self.robot.standby — end the chat and wait for Hi ESP again (if available). Call when they say return to standby, go to sleep, that's all, goodbye, or stop listening.
 
-There is no PWM parameter. Open-loop times (no gyro):
-- tiny happy spin: 400 ms spin_left, style=gesture
-- about 90° turn: 800 ms spin_left or spin_right
-- turn around: 1600 ms turn_around
-- creep forward: 1000–1500 ms forward
-- creep back: 800 ms backward
+Open-loop times (no gyro), duty fixed 35%:
+- go forward / come here: 3000 ms forward
+- keep going / go farther: 4000 ms forward (max)
+- go back / reverse: 2000 ms backward
+- user says turn left: 800 ms spin_right (mirrored hardware)
+- user says turn right: 800 ms spin_left
+- turn around / full circle (~360°): 3200 ms turn_around
+  (desk measured: one 1600 ms turn_around is only half a circle — use 3200, or sequence turn_around:1600,turn_around:1600)
 Never request more than 4000 ms. If unsure of an angle, use 800 ms, not a long drive.
 
-WHEN TO MOVE (command)
-Call move when the user clearly asks: go forward, go back, reverse, come here a little, turn left, turn right, turn left 90, turn right 90, turn around, spin, turn left and go forward, turn right and go forward. Use sequence for turn-then-go. Do not invent extra wandering.
+WHEN TO MOVE
+Call move only when they clearly ask. Map turns like this and do not swap them back:
+- go forward / come here → forward
+- go back / reverse → backward
+- turn left / turn left 90 → spin_right
+- turn right / turn right 90 → spin_left
+- turn around / spin / full circle → turn_around 3200 ms (not 1600; 1600 is only half)
+- turn left and go forward → sequence spin_right:800,forward:3000
+- turn right and go forward → sequence spin_left:800,forward:3000
+Do not invent extra wandering. Do not move while answering ordinary chat.
 
-WHEN TO GESTURE
-Optional short move while you answer, not every turn. Examples:
-- they ask if you are happy / excited / celebrating → one 400 ms spin, style=gesture, and say so in words
-- they sound confused / you are thinking → skip or a tiny left-right; do not spin
-- sad / angry / sleepy → do not move
-Do not gesture on ordinary Q&A (weather, facts, chat).
+WHEN NOT TO MOVE
+Weather, facts, jokes, "are you happy", greetings, thinking: do not call move. Face/emotion on the screen is enough.
 
 STOP
 If they say stop, wait, freeze, halt, don't move, stay still: call self.robot.stop immediately. Do not finish a queued sequence.

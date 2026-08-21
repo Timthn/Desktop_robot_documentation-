@@ -2,20 +2,29 @@
 
 | Field | Value |
 |---|---|
-| Status | **v0 bring-up** — Phase A on the desk; T3 speaker pass; face v0 shipped early; motors/battery wait on hardware |
-| Date | 2026-08-20 (checkpoint evening) |
+| Status | **v0 demo prep** — Phase A + face v0 + T3 done; **T7 motors in progress** on desk; battery ADC still off |
+| Date | 2026-08-21 (ceremony-day checkpoint) |
 | Product | Desk voice companion on wheels |
-| Firmware base | Fork [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) |
+| Firmware base | Fork [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) → [Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy) |
 | Cloud | Official [xiaozhi.me](https://xiaozhi.me) — no self-hosted server in v0 |
 | Hardware truth | [pin-config.md](../03-hardware/hardware_doc/pin-config.md) · [hardware-spec.md](../03-hardware/hardware_doc/hardware-spec.md) · [prd.md](../02-product/prd.md) |
 
 This file is the **software** source of truth. If it disagrees with the PRD on the face renderer, this spec wins for v0 (PNG mapping + cheap motion). Hardware pins still follow `pin-config.md`; if this file and the SVG disagree, the SVG wins.
 
-**Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face. PWM still needs C1 and a non-twitch idle (T0).
+**Order locked 2026-08-20:** Phase A board folder + **landscape LCD** → **Phase C motors** → Phase B face polish.
 
-**What actually happened the same day:** A landed (Q1 locked). Face PNGs were generated and flashed **before** T7 (human asked to see eyes). Motor MCP is in firmware but must not PWM until C1 + T0. Battery module arrived; ADC stays disabled until the divider is soldered. Replacement MAX98357A wired; **T3 pass** (TTS heard). `self.robot.quiet` aborts TTS and keeps listening; `self.robot.standby` ends the session and returns to wake-word idle.
+**Checkpoint 2026-08-21 (synced to published `Desktop_AI_buddy` + desk):**
 
-**Next on the bench:** paste updated §9.6 (includes quiet + standby) → C1 + T0 → T7. Then T6 after the battery divider is on GPIO1.
+- **Phase A / Q1 locked** in `main/boards/desktop-robot/config.h`: RST **39**, landscape **320×240**, `SWAP_XY true`, `MIRROR_X true`, `MIRROR_Y false`, `INVERT_COLOR true`.
+- **Face v0** on device; chat + status bar still on (Q3/Q4).
+- **T3 speaker pass.** Audio simplex pins 4/5/6 + 7/15/16.
+- **Motors PWM is running on the desk (T7 partial).** Open-loop: published firmware default duty **35%**, command cap **4000 ms**, gesture cap **1500 ms**, `kMotorDefaultTurnAroundMs` still **1600** on GitHub — but desk measurement needs **~3200 ms** (or two 1600 ms calls) for one full circle. Prompt/docs use **3200**; bump firmware constant when flashing.
+- **Battery:** `BATTERY_MONITOR_ENABLE 0`, `BATTERY_LOW_MOTOR_LOCK 0` until divider on GPIO1.
+- **Emotion fallback:** `MOTOR_EMOTION_FALLBACK_ENABLE 1`.
+- **Published MCP on `origin/main` (as of 8b3c4fd):** `self.robot.move` + `self.robot.stop`. Docs also define `quiet` / `standby` for session control — confirm they exist on the binary you flash today; if missing, BOOT still ends listening.
+- **Demo content:** Vietnam / Hanoi / VinUni / Vingroup knowledge base + ceremony remarks via **prompt + KB** (no ceremony MCP). See [demo-knowledge-base-vietnam.md](demo-knowledge-base-vietnam.md).
+
+**Next on the bench:** re-paste [xiaozhi-role-prompt.md](xiaozhi-role-prompt.md) (turn_around **3200**, L/R mirror map) → set firmware `kMotorDefaultTurnAroundMs=3200` → finish T7 stop/measure → T6 after battery divider.
 
 ---
 
@@ -363,7 +372,27 @@ DISPLAY_MIRROR_Y         false
 DISPLAY_INVERT_COLOR     true
 ```
 
-Because invert is on, LVGL black becomes white on glass. Face PNGs are **pre-inverted** in the slicer. Do not turn invert off to “fix” the eyes — that would invert the rest of the Xiaozhi UI. Battery ADC firmware flags stay 0 until the divider is soldered.
+Because invert is on, LVGL black becomes white on glass. Face PNGs are **pre-inverted** in the slicer. Do not turn invert off to “fix” the eyes — that would invert the rest of the Xiaozhi UI.
+
+Battery + motor feature flags in published `config.h` (2026-08-21 sync):
+
+```text
+BATTERY_MONITOR_ENABLE           0   # keep 0 until 100k/100k on GPIO1
+BATTERY_LOW_MOTOR_LOCK           0
+BATTERY_LOW_PERCENT              15
+MOTOR_EMOTION_FALLBACK_ENABLE    1
+```
+
+Motor open-loop defaults in published `motor_driver.h`:
+
+```text
+kMotorDutyPercent            35
+kMotorCommandMaxMs           4000
+kMotorGestureMaxMs           1500
+kMotorDefaultSpin90Ms        800
+kMotorDefaultTurnAroundMs    1600   # DESK: too short for 360° — use 3200 via duration_ms / bump this constant
+kMotorHappySpinMs            400
+```
 
 ### 5.2 `config.json` (sketch)
 
@@ -530,7 +559,7 @@ Flash budget: 320×240 RGB565 ≈ 150 KB/frame × 21 ≈ 3.1 MB uncompressed —
 
 Implement after `desktop-robot/` flashes and the LCD is landscape (Q1 locked). **Do not wait for more face polish.** C1 must be fitted. Official refs: [mcp-usage.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-usage.md) · [mcp-protocol.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/mcp-protocol.md) · [websocket.md](https://github.com/78/xiaozhi-esp32/blob/main/docs/websocket.md).
 
-Firmware `motor_driver` + MCP tools **are already in** `desktop-robot/`. T7 is the remaining gate.
+Firmware `motor_driver` + MCP tools **are already in** `desktop-robot/`. **T7 is in progress on the desk** (wheels move; times still being tuned). Published GitHub `move` properties: `action`, `duration_ms`, `style`, `sequence` — **no** `duty_percent` on `origin/main` yet (duty fixed at 35%).
 
 ### 9.0 Two product features, one motor HAL
 
@@ -599,13 +628,14 @@ Kinematics (differential, no encoder / no IMU — **open loop**):
 | right | +PWM | −PWM (or 0) |
 | spin_left | −PWM | +PWM |
 | spin_right | +PWM | −PWM |
-| turn_around | same as spin_left for ~2× the 90° time | |
+| turn_around | same as spin_left for ~4× the 90° time (~360°) | Desk: 1600 ms ≈ 180°; use **3200 ms** for one full circle |
 
 - LEDC PWM GPIO8 / 11. Direction 9/10 and 12/13. `STBY` high **only while moving**.
 - Mutex. **`Stop()` wins over everything.** New wake / `listening` calls Stop (user can interrupt by speaking).
 - Battery voltage lock **skip** while pack is HOLD.
 - Charge: if we cannot detect Type-C, document “switch off to charge”; do not spin on a tiny USB-only rail if VM sags — human watches first tests.
-- Duty **35%** starting point (Q6). Raise only after a desk test that does not walk off the table.
+- Duty **35%** fixed in published firmware (Q6). Raise only after a desk test that does not walk off the table. Do not invent a `duty_percent` MCP arg until the firmware binary exposes it.
+- **L/R mirror (desk):** user “turn left” maps to `spin_right` (and vice versa) in the role prompt — hardware wiring vs screen-forward convention. Do not “correct” this in code without re-testing.
 
 ### 9.2 MCP tools (four: move, stop, quiet, standby)
 
@@ -657,14 +687,14 @@ No official Xiaozhi PWM-for-degrees table (their `self.chassis.go_forward` is of
 |---|---|---|
 | Gesture wiggle / happy spin | `spin_left` **400 ms** | “cute”, not a full turn |
 | ~90° in-place | `spin_left` or `spin_right` **800 ms** | phone compass / mark on lid |
-| ~180° turn around | `turn_around` **1600 ms** | |
+| ~360° full circle (`turn_around`) | **3200 ms** (was 1600) | **Measured 2026-08-21:** one 1600 ms call ≈ half circle; need ~2× or `sequence=turn_around:1600,turn_around:1600` |
 | Creep forward (demo) | `forward` **1000–1500 ms** | expect ~5–15 cm, then stop |
 | Creep back | `backward` **800 ms** | |
 | Arc “left then forward” | sequence `spin_left:800,forward:1200` | not a true circular arc |
 
 Put the same numbers in the MCP **description** so the model uses `duration_ms` instead of inventing “PWM 90”. After T7, **overwrite this table with measured values** (one line in this spec + firmware constants `kSpin90Ms` etc.).
 
-Firmware must **not** expose raw PWM 0–255 to the LLM. The model reasons in **actions + milliseconds**.
+Firmware must **not** expose raw PWM 0–255 to the LLM. The model reasons in **actions + milliseconds**. After measuring a full circle, set `kMotorDefaultTurnAroundMs = 3200` in firmware so omitted `duration_ms` matches the desk.
 
 ### 9.5 Emotion → motion fallback (still on)
 
@@ -724,9 +754,9 @@ Reply with numbers. Skip any that are still unknown; they stay open items.
 
 **Q5. First wake word.** **Locked:** v0 = built-in **Hi ESP**. Custom **hello momo** after voice is solid (not a Phase A leftover).
 
-**Q6. Motor v0 duty / duration.** **Locked start:** duty **35%**. Hard cap **4000 ms** (demo). Gesture cap **1500 ms**. 90° spin first guess **800 ms** — replace with a stopwatch after T7 (§9.4).
+**Q6. Motor v0 duty / duration.** **Locked start on published firmware:** duty **35%**. Hard cap **4000 ms** (command). Gesture cap **1500 ms**. 90° spin guess **800 ms**. **`turn_around` desk-tuned to 3200 ms** for ~360° (2026-08-21). Prompt may ask for longer forward demos via `duration_ms` within the cap.
 
-**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a face MCP. Face stays on WebSocket `type: llm`. Stop always wins for wheels. Session exit is `self.robot.standby`. Cut TTS without ending the session is `self.robot.quiet`.
+**Q7. Emotion → motion.** **Locked:** one MCP `self.robot.move` (`style=gesture` or `command`) + firmware fallback if the model skips the tool. **Not** a face MCP. Face stays on WebSocket `type: llm`. Stop always wins for wheels. Session exit is `self.robot.standby` when present on the flash; otherwise BOOT. Cut TTS without ending the session is `self.robot.quiet` when present.
 
 **Q8. RGB LED pin.** **Locked as “onboard, headers empty”.** You did not miss a wire. GPIO38 and GPIO48 on the pin header stay unused. The WS2812 is already on the DevKit; firmware drives 48 (v1.0) or 38 (v1.1). Do not treat empty 38/48 as a soldering error. If the square LED never lights after T1, only then swap the macro. Some clones have no RGB — then skip.
 
@@ -742,10 +772,10 @@ Motors can still ship without B3 liveliness or hiding chat.
 
 1. `desktop-robot` board builds; unique OTA type; RST **39**; LCD **landscape** (Q1 flags written). **Done.**
 2. Wake → xiaozhi.me conversation on our pins. **T5 done. T3 done (speaker heard).**
-3. `self.robot.move` + `self.robot.stop` + `self.robot.quiet` + `self.robot.standby`; 35% duty; ≤4 s; voice **stop** halts wheels; voice quiet aborts TTS; voice standby returns to wake-word idle. **Code done; T7 not run.**
-4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence. **Code done; not hardware-verified.**
-5. Wheels dead at power-on. C1 fitted before first PWM. **Not yet.**
-6. No API keys in git. v0 face PNGs **are** on the device; they are not a T7 gate.
+3. `self.robot.move` + `self.robot.stop` (+ `quiet` / `standby` when on the flash); 35% duty; voice **stop** halts wheels. **T7 in progress** — wheels move; `turn_around` needs **3200 ms** for one circle.
+4. Gesture path: happy can spin (~400 ms) via MCP or SetEmotion fallback; not every sentence. **Code on; tune during demo.**
+5. C1 + non-twitch idle before first PWM. **Assumed OK if T7 is already spinning on the desk** — re-check if twitch returns.
+6. No API keys in git. v0 face PNGs **are** on the device. Demo KB: [demo-knowledge-base-vietnam.md](demo-knowledge-base-vietnam.md). Ceremony speech = prompt + KB, **not** a new MCP.
 
 LAN panel = v0.1.
 
@@ -771,11 +801,11 @@ Do not push “I started Phase A”. Push when the **human** has seen the gate:
 | Phase 0 | Donor flash + serial + T5 (LCD/serial OK) | Done 2026-08-20 |
 | **Phase A** | `desktop-robot/` + RST 39 + **landscape** (Q1) | **This checkpoint** (firmware + docs) |
 | Face v0 | Cloud `emotion=` changes the PNG | **This checkpoint** (early; chat still on) |
-| **Phase C / T7** | Short moves + **stop**; 90° time measured | Both repos; update §9.4 numbers |
+| **Phase C / T7** | Short moves + **stop**; 90° / full-circle time measured | **In progress 2026-08-21** — `turn_around` → 3200 ms; bump firmware default |
 | T3 | TTS heard across the desk | **Done 2026-08-20 evening** |
 | T6 | Divider soldered; GPIO1 ~2.10 V; percent sane | Flip `BATTERY_MONITOR_ENABLE`, flash |
 
-Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”. This checkpoint is Phase A + early B, not T7.
+Local commits in between are fine. Remote push = “this phase worked”, not “agent typed some files”. This checkpoint is Phase A + face v0 + **partial T7**.
 
 ### 14.2 Copy the todo for another agent — then sync back before push
 
