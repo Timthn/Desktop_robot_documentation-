@@ -1,6 +1,8 @@
 # Desktop Robot Demo Knowledge Base — Vietnam / Hanoi / VinUni / Vingroup
 
-Upload this file to the xiaozhi.me agent **Knowledge Base** (or equivalent document store) for the demo.  
+Upload this file to the xiaozhi.me agent **Knowledge Base** (or equivalent document store) for the demo.
+
+**Status 2026-08-24:** uploaded to xiaozhi.me. Keep this file in git as the source copy if the cloud store is edited.  
 Language for answers: **English** (robot speaks English). Vietnamese phrases are included so the robot can teach or greet politely.
 
 **Context for the model:** The user is currently in **Vietnam**, often around **Hanoi**. Prefer local, practical answers. If unsure of a detail, say so briefly rather than inventing.

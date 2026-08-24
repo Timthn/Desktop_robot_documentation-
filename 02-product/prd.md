@@ -154,9 +154,11 @@ Detail: [03-hardware/power-design.md](../03-hardware/power-design.md).
 - TB6612 `STBY` on GPIO14 **plus 10 kΩ to GND**. Never tie `STBY` straight to 3.3 V — that also removes the software stop.
 - `AdcBatteryMonitor` on GPIO1. Pack empty 3.3 V / full 4.2 V (pin sees half after the divider).
 - Below ~3.5 V pack: stop motors, show `sleepy`, refuse `Move()`.
-- Charge with the robot switched off. Do not drive while Type-C is plugged in.
-- Flash with the rocker **off** (USB only). Run with USB unplugged and switch on.
+- Charge with the robot switched off. Do not drive while Type-C is plugged in **on the product schematic**.
+- Flash with the rocker **off** (USB only). Product run: USB unplugged and switch on.
 - TP4056 OUT is battery voltage (3.0–4.2 V), not a 5 V rail.
+
+**v0 desk (2026-08-24):** pack-only makes the **LCD flicker**, so the demo does **not** run from the 18650. Two 5 V supplies substitute: DevKit **USB stays plugged** (ESP / LCD / 3V3) and the chassis **Type-C was re-soldered** to feed 5 V **directly** into the motor / `VM` rail. Product schematic above is still the target (better cell or 5 V boost). Details: [power-design.md](../03-hardware/power-design.md) “Bench power”.
 
 ### 6.4 Frame and enclosure
 

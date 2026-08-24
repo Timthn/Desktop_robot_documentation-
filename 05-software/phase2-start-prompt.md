@@ -18,17 +18,14 @@ You are starting a new session. Read GitHub. Do not use memory from other chats.
 
 If docs and this chat disagree, **docs win**. Pull/clone docs if they are not in the workspace.
 
-## What “now” means (after the 2026-08-21 checkpoint)
+## What “now” means (after the 2026-08-24 evening checkpoint)
 
-Phase 0 / T5 voice is **done**. **T3 speaker pass.** Phase A (`desktop-robot/`, RST 39, Q1 landscape) is **on the desk**. Face v0 PNGs follow cloud `emotion`. **Motors PWM is running (T7 partial).** Published firmware: duty **35%**, command cap **4000 ms**, `turn_around` default still **1600** — desk needs **3200 ms** for one full circle. User “turn left” → `spin_right` (mirrored).
+Phase 0 / T5 voice is **done**. **T3 speaker pass.** Phase A (`desktop-robot/`, RST 39, Q1 landscape) is **on the desk**. Face v0 PNGs follow cloud `emotion`. **T7 motors done:** F/B OK; turns / `turn_around` desk-accepted at 50% (800 / 1600 ms). Local firmware: duty **50%**, `duty_percent` 25–80, cap **8000 ms**, `quiet`/`standby` present, emotion fallback **off**. User “turn left” → `spin_right` (prompt only — do not SWAP_LR). Role prompt **pasted**. Vietnam KB **uploaded**. Desk power = **USB (logic/LCD, stay plugged)** + **Type-C re-soldered as 5 V motor inlet** — pack-only **flickers the LCD**.
 
 Do this order:
 
-1. **Firmware:** set `kMotorDefaultTurnAroundMs = 3200`, reflash.
-2. **Human:** re-paste updated `xiaozhi-role-prompt.md` on xiaozhi.me; upload `demo-knowledge-base-vietnam.md`.
-3. **T7 finish:** time a 90° spin; confirm stop; write ms into spec §9.4.
-4. **T6:** after the battery divider is soldered, `BATTERY_MONITOR_ENABLE 1`. Do not enable on floating GPIO1.
-5. **Do not** hide chat/status (Q3/Q4), add a ceremony MCP, or start Phase D.
+1. **T6:** after the battery divider is soldered, `BATTERY_MONITOR_ENABLE 1`. Do not enable on floating GPIO1. Pack-only still flickers LCD — T6 is ADC, not “run from the 18650”.
+2. **Do not** hide chat/status (Q3/Q4), add a ceremony MCP, series 18650s, firmware-swap L/R, or start Phase D.
 
 ## Do not
 
@@ -40,6 +37,6 @@ Do this order:
 
 ## Git
 
-Work in `Desktop_AI_buddy`. Push firmware when landscape works, then when T7 stop/move works on the desk — not after the first compile. Sync todo ticks back to the documentation repo before doc push (spec §14).
+Work in `Desktop_AI_buddy`. Push firmware when a phase gate is true on the desk — not after the first compile. Sync todo ticks back to the documentation repo before doc push (spec §14).
 
-Start by confirming the xiaozhi tree, then create `desktop-robot/` if missing, then landscape, then motors. Ask the human before spinning wheels.
+Do **not** recreate `desktop-robot/` or edit the donor folder. Ask the human before spinning wheels.

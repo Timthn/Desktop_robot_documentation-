@@ -152,7 +152,7 @@ These are specific to what was ordered, not generic advice.
 
 **The antenna is the wrong family, probably.** The `[G152]` diymore item is sold as GSM/GPRS. A plain GSM antenna covers 824–960 and 1710–1880 MHz and does nothing at 2.4 GHz. diymore also sells a 600–2700 MHz wideband version, which does include 2400–2500 MHz and is fine. Read the label: if it says 2.4 G, 2400, or 600–2700, use it. If it only says 900/1800, buy the R07 fallback for 10 000 ₫. Also check whether the DevKit needs it at all — a serpentine trace on the module means WROOM-1 with a built-in antenna and no socket; a small gold U.FL connector means WROOM-1U, where an external antenna is mandatory.
 
-**The cell claims 4200 mAh for 19 500 ₫.** A real 18650 tops out near 3500 mAh, so treat the number as fiction and expect high internal resistance from a recycled cell. It is fine for bring-up. Run the sag test in [../power-design.md](../power-design.md): if the pack collapses below ~3.5 V every time the wheels start, the cell is the fault, not the firmware.
+**The cell claims 4200 mAh for 19 500 ₫.** A real 18650 tops out near 3500 mAh, so treat the number as fiction and expect high internal resistance from a recycled cell. **Measured on desk 2026-08-24:** pack-only (cell → AMS1117) makes the **LCD flicker**. Demo therefore uses two 5 V supplies instead of the pack — see [../power-design.md](../power-design.md) “Bench power”. Sag test still applies before trusting pack-only again.
 
 **Confirm the TP4056 is the protected variant.** It needs six pads — `IN+ IN− B+ B− OUT+ OUT−` — and a second small IC beside the TP4056. The charge-only version has no `OUT±` at all, and this entire design switches on `OUT+`.
 

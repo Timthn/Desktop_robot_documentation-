@@ -25,16 +25,14 @@ Desk voice companion on wheels. Fork Xiaozhi, official [xiaozhi.me](https://xiao
 
 ## Tonight vs later
 
-**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked). T7 motors are in progress.** Face v0 PNGs follow `emotion`. Published motor defaults: duty **35%**, cap **4000 ms**, `turn_around` GitHub default **1600** → desk needs **3200**.
+**T5 is done. T3 speaker is done. Phase A is on the desk (Q1 locked). T7 motors are done** (F/B OK; turns / `turn_around` desk-accepted at 50%, keep 800 / 1600 ms). Face v0 PNGs follow `emotion`. Local motor defaults: duty **50%**, `duty_percent` 25–80, cap **8000 ms**. Emotion fallback **off**. Role prompt **pasted**. Vietnam KB **uploaded**. Desk power = **USB (logic/LCD, stay plugged)** + **Type-C re-soldered as 5 V motor inlet** — pack-only **flickers the LCD**.
 
 **Next (not a new board folder):**
 
-1. Set `kMotorDefaultTurnAroundMs = 3200` in firmware and reflash.
-2. Human re-pastes `xiaozhi-role-prompt.md` (3200 + L/R mirror) and uploads `demo-knowledge-base-vietnam.md`.
-3. Finish T7: stopwatch 90°; confirm stop.
-4. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin.
+1. Battery: solder 100 kΩ / 100 kΩ on GPIO1, then `BATTERY_MONITOR_ENABLE 1`. Do not enable on a floating pin. T6 is ADC — do not unplug USB to “run on battery” until LCD flicker is fixed.
+2. Optional: ceremony closing-speech paragraph in KB + prompt (no MCP).
 
-Do **not** recreate `desktop-robot/` or edit the donor folder. Do **not** hide chat/status yet (Q3/Q4). Do **not** PWM until C1 + T0.
+Do **not** recreate `desktop-robot/` or edit the donor folder. Do **not** hide chat/status yet (Q3/Q4). Do **not** firmware-swap left/right wheels.
 
 ## Do not
 
@@ -53,6 +51,6 @@ Do **not** recreate `desktop-robot/` or edit the donor folder. Do **not** hide c
 
 ## Locked (do not reopen)
 
-English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until we hide them with a product-final face; emotion JSON from cloud drives the face; emotion→motion fallback on, **stop always wins**; two repos as above. Official `api.tenclass.net` TLS hostname skip: spec **§4.4** (re-apply after `managed_components` refresh). Q1 invert is on — do not disable it to fix eye colour.
+English + Hi ESP; RST GPIO39; onboard RGB (header 38/48 empty); chat text + status bar stay until we hide them with a product-final face; emotion JSON from cloud drives the face; emotion→motion fallback **off**, **stop always wins**; two repos as above. Official `api.tenclass.net` TLS hostname skip: spec **§4.4** (re-apply after `managed_components` refresh). Q1 invert is on — do not disable it to fix eye colour. Desk demo power = USB + rewired Type-C.
 
 Start by reading `agent.todo.md`. Wait for human T0/C1 before PWM. Speaker: wiring only.

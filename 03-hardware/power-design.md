@@ -48,7 +48,7 @@ R3 10 kΩ also ties TB6612 `STBY` down to that same GND, so `VM` can be live whi
 | Net | Voltage | Feeds |
 |---|---|---|
 | Pack (B+/B−) | 3.0–4.2 V | TP4056 battery pads only |
-| Type-C | 5 V | TP4056 input only. Does **not** power the robot. |
+| Type-C | 5 V | **Product schematic:** TP4056 charge only — does **not** run the robot. **Desk 2026-08-24:** this port was re-soldered as a 5 V inlet (see Bench power). |
 | VBAT_SW | pack, after switch | DevKit left-row `5V`, TB6612 `VM`, R1 |
 | 3V3 | DevKit LDO | INMP441 `VDD`, MAX98357A `Vin`/`SD`, LCD `VCC`, TB6612 `VCC` |
 | VM | = VBAT_SW | motors only, plus C1 |
@@ -93,7 +93,27 @@ Same three lines as the [wiring.svg](wiring.svg) footer:
 
 1. **Charge:** switch OFF + TP4056 Type-C. Wait for the full LED. Do not spin wheels — stall current can kill the protection MOSFET.
 2. **Flash:** switch OFF + DevKit USB (not the TP4056 Type-C). Panel may light; motors have no `VM`.
-3. **Run:** unplug DevKit USB, switch ON. First motor test only after C1 is in.
+3. **Run (product schematic):** unplug DevKit USB, switch ON. First motor test only after C1 is in.
+
+**Desk demo overrides all three** — see Bench power below. Pack-only flickers the LCD; Type-C on this unit is a 5 V inlet, not a charger.
+
+## Bench power (2026-08-24 — locked for the desk demo)
+
+**Why two supplies:** pack-only (18650 → DevKit AMS1117) makes the **LCD flicker**. The LDO cannot hold 3.3 V from a sagging cell under backlight + Wi-Fi. Do **not** series two 18650s into the TP4056.
+
+**What is on the desk now** — two 5 V inlets substitute for the pack. Product schematic above stays the long-term target (better cell or a 5 V boost).
+
+```text
+Supply 1 ──USB──► DevKit USB (stay plugged)     ESP, LCD, 3V3, TB6612 VCC, audio
+Supply 2 ──Type-C──► re-soldered 5 V pass-through   TB6612 VM (+ C1); motors
+                   GND──► common with DevKit
+```
+
+- **USB = logic / screen.** Leave DevKit USB plugged while talking or driving. Unplugging it is the flicker path.
+- **Type-C = motor 5 V.** The chassis Type-C was **re-soldered** so 5 V from that cable feeds the robot **directly** (motor / `VM` rail). On this unit it is **not** “charge only”.
+- Do **not** also tie pack `OUT+` to DevKit **`5V`** while USB is live.
+- Flash: DevKit USB to the PC, COM5, `--before usb-reset`, app-only `0x20000`. Type-C motor supply may stay on.
+- Product charge rule (later, after flicker is fixed): switch off, pack path only — do not treat this rewired Type-C as a charger.
 
 ---
 

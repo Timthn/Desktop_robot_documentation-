@@ -9,16 +9,16 @@ Firmware lives in a **separate repo**: [Timthn/Desktop_AI_buddy](https://github.
 | Doc | What |
 |---|---|
 | [Product requirements](02-product/prd.md) | Goals, scope, face + voice + motion |
-| [Software spec v0](05-software/software-spec-v0.md) | Firmware phases, board config, bring-up tests (**Q1 locked; T7 in progress 2026-08-21**) |
+| [Software spec v0](05-software/software-spec-v0.md) | Firmware phases, board config, bring-up tests (**Q1 locked; T7 pass 2026-08-24**) |
 | [Developer todo](05-software/developer.todo.md) | Bring-up checklist — `[agent]` / `[you]` / `[both]` per step |
 | [Agent todo](05-software/agent.todo.md) | Firmware coding order in the xiaozhi fork (stop at hardware gates) |
-| [Xiaozhi role prompt](05-software/xiaozhi-role-prompt.md) | Paste into xiaozhi.me (`turn_around` 3200 ms + L/R mirror) |
-| [Demo knowledge base](05-software/demo-knowledge-base-vietnam.md) | Vietnam / Hanoi / VinUni / Vingroup + Vietnamese greetings — upload to xiaozhi KB |
-| [Phase 2 start prompt](05-software/phase2-start-prompt.md) | New firmware chat: T7 tune / turn_around 3200 / KB, not a new board folder |
+| [Xiaozhi role prompt](05-software/xiaozhi-role-prompt.md) | Paste into xiaozhi.me (50% duty, 8 s cap, L/R mirror, short greeting) |
+| [Demo knowledge base](05-software/demo-knowledge-base-vietnam.md) | Vietnam / Hanoi / VinUni / Vingroup — **uploaded** to xiaozhi KB |
+| [Phase 2 start prompt](05-software/phase2-start-prompt.md) | New firmware chat: T6 / pack-only LCD flicker, not a new board folder |
 | [Cold-start prompt](05-software/cold-start-prompt.md) | Paste into a new firmware-folder chat |
 | [Pin config](03-hardware/hardware_doc/pin-config.md) | GPIO map and wiring rules |
 | [Hardware spec](03-hardware/hardware_doc/hardware-spec.md) | Parts and electrical limits |
-| [Power design](03-hardware/power-design.md) | Battery, charging, bring-up sequence |
+| [Power design](03-hardware/power-design.md) | Product 18650 + **desk dual 5 V** (USB + rewired Type-C; pack-only flickers LCD) |
 | [Wiring diagram](03-hardware/wiring.svg) | Physical solder reference (SVG wins over text) |
 | [Chassis / STL](04-frame/README.md) | OpenSCAD → printable box + lid |
 

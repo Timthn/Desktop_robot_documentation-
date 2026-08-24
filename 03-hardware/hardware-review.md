@@ -97,7 +97,8 @@ GPIO45 is `VDD_SPI` strapping on N16R8 — leave it empty. Held high at reset it
 - LCD `VCC` = 3.3 V — not 5 V. Leave MISO and all `T_*` touch pins unconnected
 - TB6612 `VM` = VBAT_SW, `VCC` = 3V3 — never 3V3 into VM
 - TB6612 `STBY` = GPIO14 **plus 10 kΩ to GND** (R3), so the bridges stay disabled while GPIO14 floats at boot
-- Flash: switch off. Run: USB out, switch on. No motors while charging
+- Product: flash with switch off; run USB out, switch on; no motors while charging
+- **Desk 2026-08-24:** pack-only flickers the LCD. Demo power = DevKit USB **plugged** + Type-C **re-soldered as 5 V inlet** for motors. See [power-design.md](power-design.md) “Bench power”
 
 ---
 

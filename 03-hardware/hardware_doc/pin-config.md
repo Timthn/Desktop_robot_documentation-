@@ -126,11 +126,11 @@ Do not confuse this with the LCD pin labelled `LED` / `BLK` — that is the **ba
 | Net | Voltage | Goes to |
 |---|---|---|
 | Pack `B+`/`B−` | 3.0–4.2 V | TP4056 battery pads only |
-| Type-C on TP4056 | 5 V | Charging only. It does not run the robot |
+| Type-C on TP4056 | 5 V | **Product:** charging only. **Desk 2026-08-24:** re-soldered as a 5 V inlet for motors — see [power-design.md](../power-design.md) “Bench power” |
 | `VBAT_SW` | pack, after the switch | DevKit `5V` pin, TB6612 `VM`, divider R1 |
 | `3V3` | DevKit regulator | Mic `VDD`, amp `Vin` + `SD`, LCD `VCC`, TB6612 `VCC` |
 
-Battery goes into the DevKit's **`5V` pin, never the `3V3` pin.** The `5V` pin feeds the onboard regulator; the `3V3` pin is the regulator's output and back-feeding 4.2 V into it exceeds the 3.6 V maximum on everything downstream. Full rules and the AMS1117 headroom caveat are in [../power-design.md](../power-design.md).
+Battery goes into the DevKit's **`5V` pin, never the `3V3` pin** in the **product** schematic. The `5V` pin feeds the onboard regulator; the `3V3` pin is the regulator's output and back-feeding 4.2 V into it exceeds the 3.6 V maximum on everything downstream. **Desk 2026-08-24:** pack-only flickers the LCD, so the demo uses **two 5 V supplies** — DevKit **USB** (logic / screen, stay plugged) + **Type-C re-soldered as a direct 5 V inlet** (motors / `VM`). See [power-design.md](../power-design.md) “Bench power”.
 
 ---
 
