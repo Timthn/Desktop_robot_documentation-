@@ -2,7 +2,20 @@
 
 Design docs, hardware wiring, printable chassis, and software spec for a **desk voice companion on wheels** (Xiaozhi / ESP32-S3).
 
-Firmware lives in a **separate repo**: [Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy) (xiaozhi / ESP32-S3 tree). This documentation repo is the product + hardware + mechanical source of truth.
+This documentation repo is the product + hardware + mechanical **source of truth**. Firmware is in a separate repo.
+
+<p align="center">
+  <img src="media/desktop_robot_photo.jpg" alt="Desktop AI Buddy on the desk" width="420">
+</p>
+
+**Demo video (~44 s):** [Watch on Google Drive](https://drive.google.com/file/d/1nBvJBAVfND-i_Tvr9Yp2zcVKm53141Sx/view?usp=sharing)
+
+## Related repositories
+
+| Repo | Role |
+|---|---|
+| **Full documentation (this repo)** — [Timthn/Desktop_robot_documentation-](https://github.com/Timthn/Desktop_robot_documentation-) | PRD, pins, power, wiring, chassis, software spec, todos |
+| **Firmware** — [Timthn/Desktop_AI_buddy](https://github.com/Timthn/Desktop_AI_buddy) | ESP-IDF / Xiaozhi fork · board `desktop-robot` |
 
 ## Start here
 
